@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Domain tests",
+      "trigger": "PostToolUse",
+      "description": "After each tool use, run the Vitest tests under src/domain. Exits non-zero on failure.",
+      "action": {
+        "type": "command",
+        "command": "node scripts/domain-tests-hook.mjs",
+        "timeout": 120
+      }
+    }
+  ]
+}
