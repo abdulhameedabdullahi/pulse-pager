@@ -13,7 +13,7 @@ Every function is pure. It reads no clock, uses no randomness, and touches no DO
 - **Status**: `"queued" | "sent" | "delivered" | "read" | "acknowledged"`.
 - **Status order**: queued < sent < delivered < read < acknowledged.
 - **Message**: `{ id, from, to, body, priority, createdAt, status, history: { status, at }[] }`.
-- **ErrorCode**: `EMPTY_BODY | BODY_TOO_LONG | BAD_PRIORITY | BAD_TRANSITION | NOT_FOUND | DUPLICATE`.
+- **ErrorCode**: `EMPTY_BODY | BODY_TOO_LONG | BAD_PRIORITY | BAD_TRANSITION`.
 - **Inbox**: a list of received messages.
 - **Outbox**: a list of messages waiting to be sent.
 
@@ -29,7 +29,8 @@ Every function is pure. It reads no clock, uses no randomness, and touches no DO
 2. IF the trimmed body is empty THEN the system SHALL return the error `EMPTY_BODY`.
 3. IF the trimmed body is longer than 140 characters THEN the system SHALL return the error `BODY_TOO_LONG`.
 4. IF the priority is not `"routine"`, `"urgent"` or `"emergency"` THEN the system SHALL return the error `BAD_PRIORITY`.
-5. WHEN the input is valid THEN the system SHALL return a message with the given `id`, `createdAt` equal to `now`, the trimmed body, status `"queued"`, and a history containing exactly one entry.
+5. WHEN the input is valid THEN the system SHALL return a message with the given `id`, the given `from`, `to` and `priority`, `createdAt` equal to `now`, the trimmed body, status `"queued"`, and a history containing exactly one entry.
+6. IF more than one validation fails THEN the system SHALL return the first failing error in this order: `BAD_PRIORITY`, `EMPTY_BODY`, `BODY_TOO_LONG`.
 
 ### Requirement 2: Advance status
 
@@ -57,8 +58,9 @@ Every function is pure. It reads no clock, uses no randomness, and touches no DO
 
 #### Acceptance criteria
 
-1. WHEN `receive(inbox, message, now)` is called with a message whose id is not in the inbox THEN the system SHALL add the message to the inbox with status `"delivered"`.
-2. IF a message with the same id is already in the inbox THEN the system SHALL leave the inbox unchanged and return `DUPLICATE` as a non-fatal result.
+1. WHEN `receive(inbox, message, now)` is called with a message whose id is not in the inbox THEN the system SHALL return ok: true with the value `{ inbox, duplicate: false }`, where `inbox` contains the added message with status `"delivered"` and its history gains a `"delivered"` entry at `now`.
+2. IF a message with the same id is already in the inbox THEN the system SHALL return ok: true with the inbox unchanged and a duplicate flag set to true.
+3. The system SHALL NOT return an error from `receive` for a repeated message.
 
 ### Requirement 5: Order the inbox
 
@@ -88,7 +90,7 @@ Every function is pure. It reads no clock, uses no randomness, and touches no DO
 
 #### Acceptance criteria
 
-1. WHEN `nextRetryAt(attempt, now)` is called THEN the system SHALL return `now` plus a delay taken from a fixed schedule.
+1. WHEN `nextRetryAt(attempt, now)` is called THEN the system SHALL return `now` plus a delay taken from a fixed schedule: attempts 0 to 6 give 1, 2, 4, 8, 16, 32 and 60 seconds, and any attempt of 6 or higher gives 60 seconds. Negative attempts are treated as 0.
 2. The delay SHALL never decrease as `attempt` grows.
 3. The delay SHALL never exceed 60 seconds.
 
@@ -98,5 +100,6 @@ Every function is pure. It reads no clock, uses no randomness, and touches no DO
 
 #### Acceptance criteria
 
-1. The domain code in `src/domain` SHALL NOT import anything from the DOM, storage or timers.
-2. The domain code in `src/domain` SHALL NOT use `Math.random` or `Date.now`.
+1. The domain code in `src/domain` SHALL NOT reference any of: `Date.now`, `new Date(`, `Math.random`, `window`, `document`, `indexedDB`, `localStorage`, `setTimeout`, `setInterval`.
+2. The domain code in `src/domain` SHALL NOT import from `src/storage`, `src/transport` or `src/ui`.
+3. WHEN the domain code is checked for the references in 8.1 THEN the scan SHALL first remove comments and string literals from each file, and SHALL then match the forbidden names as whole words, so that `documentId` passes, a comment mentioning `document` passes, and a real reference such as `document.body` or `Date.now()` fails.
