@@ -160,8 +160,8 @@ Implementation language: TypeScript and React, strict mode, plain CSS.
     - For any status, `statusWord` matches the table, and the word on an inbox row, a sent row and the detail screen equals `statusWord`
     - **Validates: Requirements 15.3, 7.5, 5.5**
 
-- [ ] 13. Two-device test
-  - [ ] 13.1 Write `src/ui/twoDevices.test.tsx`
+- [x] 13. Two-device test
+  - [x] 13.1 Write `src/ui/twoDevices.test.tsx`
     - Render Clinic and On-call as two apps, each with its own Store, its own fake-indexeddb database and one end of `createFakeLink`; advance fake timers and call `deliver()` between steps
     - Clinic goes offline, sends an emergency and a routine to On-call and shows "Waiting for signal" and "2 waiting for signal"; Clinic goes online; On-call's inbox shows EMERGENCY before ROUTINE and the emergency banner; Clinic shows "Delivered" for both; On-call opens the emergency and presses "Got it"; Clinic shows "Got it" for the emergency and "Delivered" for the routine
     - _Requirements: 2.4, 4.1, 7.5, 7.6, 11.1, 11.2, 11.3, 11.4, 13.1, 15.7_
