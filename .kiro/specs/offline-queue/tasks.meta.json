@@ -1,0 +1,467 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Define sync and transport types": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132189893
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132234157
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132405847
+      }
+    ],
+    "2.1 Implement SEND_REQUESTED, WENT_ONLINE and WENT_OFFLINE in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132190724
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132424703
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132602658
+      }
+    ],
+    "2.3 Implement TICK in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132192147
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132628837
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796133153839
+      }
+    ],
+    "2.5 Implement SEND_RESULT in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132192952
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796133174718
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796134329336
+      }
+    ],
+    "3. Checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132193138
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796134355916
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796134615277
+      }
+    ],
+    "4.1 Implement ENVELOPE_RECEIVED for MESSAGE envelopes in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132193359
+      },
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796134645112
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135547857
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135548387
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135571157
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135741295
+      }
+    ],
+    "4.3 Implement ENVELOPE_RECEIVED for STATUS envelopes in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132193542
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135759814
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796135970159
+      }
+    ],
+    "4.5 Implement USER_READ and USER_ACK in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132193728
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136084088
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136259726
+      }
+    ],
+    "4.7 Implement ENVELOPE_RECEIVED for HELLO envelopes in `src/sync/engine.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132193935
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136283477
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136387545
+      }
+    ],
+    "4.9 Create `src/sync/index.ts` exporting `step` and the types from `src/sync/types.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194088
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136403783
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136513900
+      }
+    ],
+    "5. Checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194202
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136534126
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136611234
+      }
+    ],
+    "6.1 Create `src/test-utils/fakeTransport.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194340
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136632756
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136765438
+      }
+    ],
+    "8. Checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194457
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136800675
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136873195
+      }
+    ],
+    "9.1 Implement `src/transport/broadcast.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194655
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136891722
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137009307
+      }
+    ],
+    "10.1 Implement `src/transport/runner.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194827
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137025193
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137160966
+      }
+    ],
+    "11. Checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132194949
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137188672
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137266046
+      }
+    ],
+    "12.1 Implement `src/storage/db.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195070
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137287477
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137422191
+      }
+    ],
+    "12.2 Implement `src/storage/saveQueue.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195198
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137441975
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137527070
+      }
+    ],
+    "13.1 Implement `src/storage/state.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195323
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137545210
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137700208
+      }
+    ],
+    "14. Checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195436
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137722450
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137889409
+      }
+    ],
+    "15.1 Add `src/sync/purity.test.ts`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195635
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137909320
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796138361850
+      }
+    ],
+    "15.2 Update `README.md`": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195747
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137910395
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796138362947
+      }
+    ],
+    "16. Final checkpoint - ensure all tests pass": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796132195847
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796138397292
+      },
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796138568652
+      }
+    ],
+    "2. Implement engine events 1 to 5 (SEND_REQUESTED, WENT_ONLINE, WENT_OFFLINE, TICK, SEND_RESULT)": [
+      {
+        "executionId": "686c482f-4b5a-4e55-8c8b-87a1c47ebfda",
+        "chatSessionId": "sess_d2cc0ba1-cbd7-4ffb-9789-f831ebcea2c1",
+        "timestamp": 1796134329982
+      }
+    ],
+    "4. Implement engine events 6 to 10 (ENVELOPE_RECEIVED, USER_READ, USER_ACK)": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136514511
+      }
+    ],
+    "6. Build the fake transport test utility": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796136766140
+      }
+    ],
+    "9. Implement the BroadcastChannel transport and its test": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137009940
+      }
+    ],
+    "10. Implement the transport runner": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137161915
+      }
+    ],
+    "12. Implement storage: schema and save queue": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137527685
+      }
+    ],
+    "13. Implement storage: state save and load": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796137700823
+      }
+    ],
+    "15. Extend the purity scan to src/sync and update the README": [
+      {
+        "executionId": "72a5839e-33b7-4f0c-9130-7daa96e78d0d",
+        "chatSessionId": "sess_403edb47-f8bf-4a9a-9e65-03b0b81757ac",
+        "timestamp": 1796138363089
+      }
+    ]
+  }
+}
