@@ -1,0 +1,10 @@
+:root {
+  --night: #0d1210;
+  --lcd: #b6f2a0;
+  --alert: #ff5a4f;
+  --muted: #8aa293;
+
+  --target: 44px;
+  --focus-outline: 3px solid var(--lcd);
+  --focus-offset: 2px;
+}
