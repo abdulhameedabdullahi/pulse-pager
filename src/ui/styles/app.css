@@ -329,3 +329,22 @@ a {
   background: var(--night);
   border-color: var(--night);
 }
+
+.update-prompt {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  color: var(--lcd);
+  background: var(--night);
+  border: 1px solid var(--lcd);
+}
+
+.update-prompt__text {
+  flex: 1 1 auto;
+}
+
+.update-prompt__reload {
+  min-width: 44px;
+  min-height: 44px;
+}

@@ -4,6 +4,7 @@ import { EmergencyBanner } from "./components/EmergencyBanner";
 import { FirstRun } from "./components/FirstRun";
 import { Nav } from "./components/Nav";
 import { TopStrip } from "./components/TopStrip";
+import { UpdatePrompt } from "./components/UpdatePrompt";
 import { Compose } from "./screens/Compose";
 import { Inbox } from "./screens/Inbox";
 import { MessageDetail } from "./screens/MessageDetail";
@@ -91,6 +92,7 @@ function Shell() {
     <div className="app">
       <TopStrip />
       <EmergencyBanner />
+      <UpdatePrompt />
       <Nav route={route} />
       <main className="app__main">
         <Screen route={route} />

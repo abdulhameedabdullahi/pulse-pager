@@ -128,45 +128,45 @@ Implementation language: TypeScript and React, strict mode, plain CSS.
     - A new emergency shows the banner text and Open; Open goes to `#/message/<id>` and hides the banner; no banner for messages already present at start; the beep is called once after interaction with Sound on, not before interaction, not with Sound off; `vibrate` is called when it exists and nothing breaks when it does not; Sound is on by default and the switch changes the preference
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8_
 
-- [ ] 10. PWA update prompt
-  - [-] 10.1 Create `src/ui/pwa.ts` and `src/ui/components/UpdatePrompt.tsx`, and update the PWA config
+- [x] 10. PWA update prompt
+  - [x] 10.1 Create `src/ui/pwa.ts` and `src/ui/components/UpdatePrompt.tsx`, and update the PWA config
     - `pwa.ts` wraps `registerSW` from `virtual:pwa-register` and exposes `registerUpdate(onNeedRefresh)`; `UpdatePrompt` shows "A new version is ready." and a "Reload" button that calls `updateSW(true)`, and shows nothing until `onNeedRefresh` fires
     - In `vite.config.ts` keep `registerType: "prompt"`, add a placeholder icon file under `public/` and list it in the manifest `icons`
     - Mount `UpdatePrompt` in the shell
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7_
 
-  - [~] 10.2 Write component and config tests for the update prompt
+  - [x] 10.2 Write component and config tests for the update prompt
     - With `pwa.ts` mocked: nothing is shown at first; after `onNeedRefresh` the text and the Reload button appear; Reload calls `updateSW(true)`; nothing reloads on its own; `vite.config.ts` contains `registerType: "prompt"` and the manifest lists an icon whose file exists
     - _Requirements: 9.1, 9.3, 9.4, 9.5, 9.6, 9.7_
 
-- [ ] 11. Contrast test
-  - [~] 11.1 Create `src/ui/contrast.ts`
+- [x] 11. Contrast test
+  - [x] 11.1 Create `src/ui/contrast.ts`
     - Export `SEED`, `PAIR_LIST` (lcd on night, muted on night, alert on night, night on alert, night on lcd), and `contrastRatio` using WCAG 2 relative luminance
     - Make sure every colour pair used in `app.css` is in `PAIR_LIST`
     - _Requirements: 6.1, 6.3, 6.4_
 
-  - [~] 11.2 Write `src/ui/contrast.test.ts`
+  - [x] 11.2 Write `src/ui/contrast.test.ts`
     - Every pair in `PAIR_LIST` has a ratio of at least 4.5; the approximate ratios from `design-pulse.md` hold; the list does not contain alert on lcd or muted on lcd; the hex values in `tokens.css` equal `SEED`
     - _Requirements: 6.1, 6.2, 6.3, 6.5_
 
-- [ ] 12. Property tests U1 and U2
-  - [~] 12.1 Write property test U1 in `src/ui/screens/Inbox.property.test.tsx`
+- [x] 12. Property tests U1 and U2
+  - [x] 12.1 Write property test U1 in `src/ui/screens/Inbox.property.test.tsx`
     - **Property 1 (U1): The inbox shows every message once, under the right heading, in order**
     - Use `arbMessages` made unique by id; compare the rendered headings and `[data-message-id]` rows with a model built from `orderInbox`
     - **Validates: Requirements 13.1, 13.2, 13.3, 13.6**
 
-  - [~] 12.2 Write property test U2 in `src/ui/copy.property.test.tsx`
+  - [x] 12.2 Write property test U2 in `src/ui/copy.property.test.tsx`
     - **Property 2 (U2): The status word is always the right word for the status**
     - For any status, `statusWord` matches the table, and the word on an inbox row, a sent row and the detail screen equals `statusWord`
     - **Validates: Requirements 15.3, 7.5, 5.5**
 
 - [ ] 13. Two-device test
-  - [~] 13.1 Write `src/ui/twoDevices.test.tsx`
+  - [ ] 13.1 Write `src/ui/twoDevices.test.tsx`
     - Render Clinic and On-call as two apps, each with its own Store, its own fake-indexeddb database and one end of `createFakeLink`; advance fake timers and call `deliver()` between steps
     - Clinic goes offline, sends an emergency and a routine to On-call and shows "Waiting for signal" and "2 waiting for signal"; Clinic goes online; On-call's inbox shows EMERGENCY before ROUTINE and the emergency banner; Clinic shows "Delivered" for both; On-call opens the emergency and presses "Got it"; Clinic shows "Got it" for the emergency and "Delivered" for the routine
     - _Requirements: 2.4, 4.1, 7.5, 7.6, 11.1, 11.2, 11.3, 11.4, 13.1, 15.7_
 
-- [~] 14. Final checkpoint - ensure all tests pass
+- [ ] 14. Final checkpoint - ensure all tests pass
   - Run `npm run typecheck`, `npm test` and `npm run build`, and confirm `src/domain`, `src/sync`, `src/transport` and `src/storage` have no changes
   - _Requirements: 8.2, 10.8_
 
