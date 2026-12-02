@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Device body -->
+  <rect x="1" y="1" width="30" height="30" rx="5" fill="#0d1210"/>
+  <!-- Antenna notch (top-right) -->
+  <rect x="21" y="0" width="5" height="8" rx="1" fill="#152018"/>
+  <!-- LCD bezel -->
+  <rect x="3" y="5" width="26" height="16" rx="2" fill="#061008"/>
+  <!-- LCD screen -->
+  <rect x="4" y="6" width="24" height="14" rx="1" fill="#b6f2a0"/>
+  <!-- Heartbeat line (dark on green) -->
+  <polyline
+    points="6,13 9,13 10,10 12,16 14,11 16,14 18,13 24,13"
+    fill="none" stroke="#0a1a0e" stroke-width="1.5"
+    stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Three hardware keys -->
+  <rect x="4"  y="24" width="7" height="4" rx="1" fill="#152018"/>
+  <rect x="13" y="24" width="7" height="4" rx="1" fill="#152018"/>
+  <rect x="22" y="24" width="6" height="4" rx="1" fill="#152018"/>
+  <!-- Alert indicator (bottom-right of body, red circle) -->
+  <circle cx="27" cy="29" r="2" fill="#ff5a4f" opacity="0.6"/>
+</svg>
