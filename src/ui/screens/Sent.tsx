@@ -38,7 +38,25 @@ export function Sent() {
       {notice !== null && <p className="sent__notice" role="status">{notice}</p>}
       {waiting > 0 && <p className="sent__waiting">{waitingText(waiting)}</p>}
       {merged.length === 0 ? (
-        <p>{PHRASES.nothingSent}</p>
+        <div className="sent--empty">
+          <svg
+            className="sent--empty__icon"
+            width="72" height="72" viewBox="0 0 32 32"
+            aria-hidden="true" focusable="false" fill="currentColor"
+          >
+            <rect x="1" y="4" width="22" height="24" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+            <rect x="3" y="7" width="18" height="11" rx="1" fill="none" stroke="currentColor" strokeWidth="1"/>
+            <rect x="3" y="22" width="4" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+            <rect x="9" y="22" width="4" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+            <rect x="15" y="22" width="4" height="3" rx="1" fill="currentColor" opacity="0.5"/>
+            {/* Send arrow */}
+            <line x1="27" y1="12" x2="27" y2="6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+            <polyline points="24,9 27,6 30,9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+          <p className="text-muted" style={{ textAlign: "center", letterSpacing: "0.06em", fontSize: "0.85rem" }}>
+            {PHRASES.nothingSent}
+          </p>
+        </div>
       ) : (
         <ul className="inbox__list">
           {merged.map((m) => (

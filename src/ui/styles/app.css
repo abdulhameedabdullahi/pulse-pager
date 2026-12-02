@@ -287,6 +287,7 @@ a {
 .first-run {
   max-width: 32rem;
   margin: 0 auto;
+  animation: app-fade-in var(--duration-normal) var(--ease-decelerate);
 }
 
 .first-run__logo {
@@ -857,6 +858,24 @@ a {
   50% { background-color: rgba(255, 90, 79, 0.12); }
 }
 
+/* Entrance: slides down from above (runs once) */
+@keyframes banner-slide {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+/* 2 flashes on arrival: 1.67 Hz — well under 3/sec WCAG 2.3.1 limit */
+@keyframes banner-flash {
+  0%, 30%, 60%, 100% { background: var(--alert); color: var(--night); }
+  15%, 45%           { background: var(--night); color: var(--alert); }
+}
+
+/* First-run / boot fade-in */
+@keyframes app-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .emergency-banner {
   position: fixed;
   top: 0;
@@ -871,7 +890,11 @@ a {
   background: var(--alert);
   font-weight: bold;
   letter-spacing: 0.06em;
-  animation: emergency-pulse 1.2s ease-in-out infinite;
+  /* slide in → double flash → continuous glow-pulse */
+  animation:
+    banner-slide var(--duration-normal) var(--ease-decelerate) forwards,
+    banner-flash 2s linear forwards,
+    emergency-pulse 1.2s ease-in-out 2s infinite;
 }
 
 .emergency-banner__icon {
@@ -921,6 +944,45 @@ a {
   font-size: 0.8rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* =====================================================
+   EMPTY STATES
+   ===================================================== */
+
+.inbox--empty,
+.sent--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: var(--space-8);
+  gap: var(--space-4);
+}
+
+.inbox--empty__icon,
+.sent--empty__icon {
+  opacity: 0.35;
+  color: var(--muted);
+}
+
+/* =====================================================
+   PREFERS-REDUCED-MOTION — disable all animations
+   Theme.css zeroes duration vars; here we kill keyframes.
+   ===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .emergency-banner {
+    animation: none;
+    transform: none;
+    background: var(--alert);
+    color: var(--night);
+  }
+  .inbox__row--emergency {
+    animation: none;
+  }
+  .first-run {
+    animation: none;
+  }
 }
 
 /* =====================================================
