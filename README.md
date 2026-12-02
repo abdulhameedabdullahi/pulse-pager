@@ -1,18 +1,71 @@
-# Pulse (pulse-pager)
+<img src="public/favicon.svg" alt="Pulse pager icon" width="64" height="64" align="right"/>
 
-Pulse is "Pager 2.0": a modern take on the 1990s pager for places where the network is unreliable, such as a clinic worker alerting an on-call colleague. You send short alerts marked routine, urgent or emergency. If there is no signal, the alert waits in a queue and is sent when you are back online, and the sender can see whether it is queued, sent, delivered, read or acknowledged. Pulse needs some connection to deliver a message and is not a replacement for emergency services. The demo runs in two browser tabs that talk through a simulated transport, and each tab has an airplane-mode switch.
+# Pulse — Pager 2.0
 
-## About the demo link
+**The alert that gets through.**
 
-The link between the two tabs uses BroadcastChannel. It is a simulation. It only joins browser tabs on one device. It is not a real network.
+Pulse is a retro-style pager for unreliable networks. Send short, priority-labelled messages between browser tabs. Messages queue while you are offline and deliver when signal returns. Everything runs in the browser — no server, no backend, no AI.
 
-Each tab has an airplane-mode switch. When a tab is in airplane mode, its alerts show "Waiting for signal". They are "Sent when you are back online". Pulse needs some connection to send a message. It does not work with no connection at all.
+> **Simulation note:** Pulse uses the browser's `BroadcastChannel` API to pass messages between tabs on the same device. It is a browser simulation, not a real network or radio system. It is not a replacement for emergency services or clinical communication systems.
+
+---
+
+<!-- SCREENSHOT PLACEHOLDER
+     Replace with: ![App screenshot](docs/screenshot.png)
+     To record: npm run dev, open two tabs, send a message between them.
+-->
+
+---
+
+## Priority levels
+
+| Level | Colour | Meaning |
+|-------|--------|---------|
+| Routine | LCD green | Non-urgent information |
+| Urgent | Amber | Needs attention soon |
+| Emergency | Alert red | Immediate action required — always colour + icon + word |
+
+## Status flow
+
+`queued` → `sent` → `delivered` → `read` → `acknowledged`
+
+---
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Start the Vite dev server |
-| `npm run build` | Type-check, then build the app into `dist/` |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run all tests once with Vitest |
+```bash
+npm run dev        # Start development server (http://localhost:5173)
+npm run build      # Type-check then build to dist/
+npm run typecheck  # TypeScript strict-mode check
+npm test           # Vitest unit + property tests (fast-check, 100 runs)
+npm run gen-icons  # Regenerate PNG icons from SVG via sharp (devDep)
+```
+
+## Stack
+
+- **React 18 + TypeScript** (strict mode) · **Vite** build
+- **IndexedDB** (via idb) for offline message persistence
+- **BroadcastChannel** transport between tabs
+- **vite-plugin-pwa** for installable PWA support
+- **vitest + Testing Library + fast-check** for property-based tests
+- System monospace font stack — no CDN, no network fonts
+
+## Kiroween 2026 — Resurrection
+
+Built for the Kiroween 2026 Hackathon in the **Resurrection** category: take an old idea (the 1990s pager) and build it with modern tools. The goal was to show that the pager's core value proposition — a small device that gets short alerts through unreliable networks — is still relevant today.
+
+---
+
+## Contrast ratios of final palette
+
+WCAG AA minimum is 4.5 : 1 for normal text. All pairs below pass.
+
+| Pair | Ratio |
+|------|-------|
+| `lcd on night` (main text) | 14.6 : 1 |
+| `muted on night` (secondary text) | 6.9 : 1 |
+| `alert on night` (emergency text) | 6.2 : 1 |
+| `urgent on night` (urgent accent) | ~9.8 : 1 |
+| `night on lcd` (selected buttons, nav active) | 14.6 : 1 |
+| `night on alert` (emergency banner text) | 6.2 : 1 |
+| `night on urgent` (urgent selected button) | ~9.8 : 1 |
