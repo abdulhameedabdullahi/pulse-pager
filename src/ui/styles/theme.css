@@ -1,0 +1,74 @@
+/* =====================================================
+   PULSE DESIGN TOKENS — theme.css
+   Extends tokens.css (colours) with the full system.
+   Import order in main.tsx: tokens.css → theme.css → app.css
+   ===================================================== */
+
+:root {
+  /* ── Spacing scale (base-4, rem) ── */
+  --space-1:  0.25rem;   /*  4px */
+  --space-2:  0.5rem;    /*  8px */
+  --space-3:  0.75rem;   /* 12px */
+  --space-4:  1rem;      /* 16px */
+  --space-5:  1.25rem;   /* 20px */
+  --space-6:  1.5rem;    /* 24px */
+  --space-8:  2rem;      /* 32px */
+  --space-10: 2.5rem;    /* 40px */
+  --space-12: 3rem;      /* 48px */
+
+  /* ── Border radius ── */
+  --radius-sm:     2px;    /* buttons, inputs */
+  --radius-md:     4px;    /* cards, panels */
+  --radius-device: 20px;   /* outer device shell */
+  --radius-bezel:  12px;   /* LCD panel bezel */
+
+  /* ── Type scale ── */
+  --text-xs:   0.75rem;    /* 12px — timestamps, labels */
+  --text-sm:   0.825rem;   /* 13px — secondary text */
+  --text-base: 1rem;       /* 16px — body */
+  --text-lg:   1.125rem;   /* 18px — card senders */
+  --text-xl:   1.25rem;    /* 20px — section headings */
+
+  /* ── Letter spacing ── */
+  --tracking-tight:   -0.01em;
+  --tracking-normal:   0;
+  --tracking-wide:     0.06em;
+  --tracking-wider:    0.08em;
+  --tracking-widest:   0.14em;
+
+  /* ── Line height ── */
+  --leading-tight:  1.25;
+  --leading-normal: 1.5;
+  --leading-loose:  1.75;
+
+  /* ── Motion ── */
+  --duration-instant: 0ms;
+  --duration-fast:    100ms;
+  --duration-normal:  200ms;
+  --duration-slow:    400ms;
+  --duration-splash:  800ms;
+  --ease-standard:    cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-decelerate:  cubic-bezier(0, 0, 0.2, 1);
+  --ease-accelerate:  cubic-bezier(0.4, 0, 1, 1);
+
+  /* ── Shadows / depth ── */
+  --shadow-device: 0 20px 60px rgba(0, 0, 0, 0.6),
+                   0 0 80px rgba(182, 242, 160, 0.06);
+
+  /* ── Device shell (desktop) ── */
+  --device-max-width: 420px;
+  --device-min-height: 740px;
+  --device-bg: #0f1612;    /* slightly lighter than night for the case */
+  --device-border: rgba(182, 242, 160, 0.14);
+  --bezel-bg: #0a0e0c;     /* recessed LCD bezel */
+}
+
+/* Respect reduced motion: collapse all durations to instant */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast:   0ms;
+    --duration-normal: 0ms;
+    --duration-slow:   0ms;
+    --duration-splash: 0ms;
+  }
+}
