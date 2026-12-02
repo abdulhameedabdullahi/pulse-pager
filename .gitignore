@@ -9,3 +9,4 @@ coverage/
 .DS_Store
 Thumbs.db
 # Do not ignore /.kiro: steering, specs and hooks are part of the project.
+.claude/
