@@ -18,6 +18,9 @@ export const PHRASES = {
   updateReady: "A new version is ready.",
 } as const;
 
+export const PLAIN_WARNING =
+  "Alerts pass through a shared relay and stay there for up to 24 hours. Do not send private information.";
+
 const STATUS_WORDS: Readonly<Record<Status, string>> = {
   queued: "Waiting for signal",
   sent: "Sent",

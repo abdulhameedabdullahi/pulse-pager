@@ -8,6 +8,7 @@ import type { Runner } from "../transport/runner";
 import type { Transport } from "../transport/types";
 import { newId, now } from "./clock";
 import { composeError, PHRASES } from "./copy";
+import type { RelayConfig } from "./relayConfig";
 
 /** Raises an alert for a new emergency message. sound.ts provides the real one. */
 export interface Alerter {
@@ -19,6 +20,7 @@ export interface Services {
   db: PulseDatabase;
   alerter: Alerter;
   tickMs?: number;
+  relay?: RelayConfig;
 }
 
 export interface Snapshot {

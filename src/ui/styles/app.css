@@ -343,6 +343,24 @@ a {
   padding: 0.5rem 0.75rem;
 }
 
+.first-run__room {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.first-run__generate {
+  min-height: var(--target);
+  min-width: var(--target);
+  align-self: flex-start;
+}
+
+.first-run__room-warning {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
 .first-run__submit {
   width: 100%;
   padding: 0.75rem;
@@ -1117,4 +1135,21 @@ a {
   .nav__link[aria-current="page"] .nav__icon {
     opacity: 1;
   }
+}
+
+.settings__room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.settings__room-buttons {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.settings__room [role="status"] {
+  color: var(--lcd);
+  font-size: 0.85rem;
+  min-height: 1.2em;
 }

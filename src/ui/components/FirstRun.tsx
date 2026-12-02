@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
-import { PHRASES } from "../copy";
+import { newRoomCode } from "../clock";
+import { PHRASES, PLAIN_WARNING } from "../copy";
+import { useRelay } from "../relayConfig";
 import { routeToHash } from "../route";
 import { useStore } from "../useStore";
 
@@ -47,11 +49,23 @@ export function FirstRun() {
   const store = useStore();
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const relay = useRelay();
+  const [roomCode, setRoomCode] = useState(() => relay?.getRoom() ?? "");
+  const [roomError, setRoomError] = useState("");
+  const roomId = useId();
   const inputId = useId();
   const errorId = useId();
 
-  function onSubmit(event: FormEvent<HTMLFormElement>): void {
+  async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (relay && roomCode.trim().toLowerCase() !== relay.getRoom()) {
+      const saved = await relay.saveRoom(roomCode);
+      if (!saved.ok) {
+        setRoomError(saved.message);
+        return;
+      }
+    }
+    setRoomError("");
     const result = store.finishFirstRun(name);
     if (!result.ok) {
       setError(result.message);
@@ -70,9 +84,15 @@ export function FirstRun() {
       <p className="first-run__disclaimer" role="note">
         {PHRASES.notReplacement}
       </p>
-      <p className="first-run__demo-note">{PHRASES.demoLink}</p>
+      {(!relay || roomCode.trim() === "") && <p className="first-run__demo-note">{PHRASES.demoLink}</p>}
 
-      <form className="first-run__form" onSubmit={onSubmit} noValidate>
+      <form
+        className="first-run__form"
+        onSubmit={(e) => {
+          void onSubmit(e);
+        }}
+        noValidate
+      >
         <label htmlFor={inputId}>Device name</label>
         <input
           id={inputId}
@@ -92,6 +112,39 @@ export function FirstRun() {
           </p>
         )}
         {error === "" && <span id={errorId} />}
+        {relay && (
+          <div className="first-run__room">
+            <label htmlFor={roomId}>Room code (optional)</label>
+            <input
+              id={roomId}
+              type="text"
+              value={roomCode}
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              aria-invalid={roomError !== ""}
+              onChange={(e) => {
+                setRoomCode(e.target.value);
+              }}
+            />
+            <button
+              type="button"
+              className="first-run__generate"
+              onClick={() => {
+                setRoomCode(newRoomCode());
+              }}
+            >
+              Generate
+            </button>
+            {roomError !== "" && (
+              <p role="alert" className="text-alert" style={{ margin: 0, fontSize: "0.85rem" }}>
+                {roomError}
+              </p>
+            )}
+            <p className="first-run__room-warning text-muted">{PLAIN_WARNING}</p>
+          </div>
+        )}
         <button type="submit" className="first-run__submit">
           Continue
         </button>

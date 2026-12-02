@@ -6,6 +6,7 @@ import type { PulseDatabase } from "../storage/db";
 import { createFakeLink, seededRng } from "../test-utils/fakeTransport";
 import type { FakeEndpoint } from "../test-utils/fakeTransport";
 import { App } from "./App";
+import { createRelayConfig } from "./relayConfig";
 import { overrideClock } from "./clock";
 import type { Alerter, Services, Store } from "./store";
 import { openTabDb } from "./tabDb";
@@ -38,6 +39,8 @@ export interface RenderAppOptions {
   /** The clock starts here. */
   startTime?: number;
   tickMs?: number;
+  /** Gives the app a Relay_Config. Without this, the app has none. */
+  relay?: { initialRoom?: string };
 }
 
 export interface RenderAppResult extends RenderResult {
@@ -48,6 +51,8 @@ export interface RenderAppResult extends RenderResult {
   alerter: RecordingAlerter;
   clock: TestClock;
   services: Services;
+  /** Rooms the Relay_Config switched to, in order. "" is the demo link. */
+  switches: string[];
   /** The Store the app created. Resolves once the app has built it. */
   getStore(): Store | null;
   /** Restores the real clock and closes the database. */
@@ -88,10 +93,24 @@ export async function renderApp(options: RenderAppOptions = {}): Promise<RenderA
 
   const db = await openTabDb(tabId);
   const alerter = createRecordingAlerter();
+  const switches: string[] = [];
+  const fixedEndpoint = endpoint;
+  const relay = options.relay
+    ? createRelayConfig({
+      db,
+      switchable: { use: () => undefined },
+      select: (room) => {
+        switches.push(room);
+        return fixedEndpoint;
+      },
+      initialRoom: options.relay.initialRoom ?? "",
+    })
+    : undefined;
   const services: Services = {
     transport: endpoint,
     db,
     alerter,
+    ...(relay ? { relay } : {}),
     ...(options.tickMs !== undefined ? { tickMs: options.tickMs } : {}),
   };
 
@@ -113,6 +132,7 @@ export async function renderApp(options: RenderAppOptions = {}): Promise<RenderA
     alerter,
     clock,
     services,
+    switches,
     getStore: () => store,
     cleanup() {
       result.unmount();

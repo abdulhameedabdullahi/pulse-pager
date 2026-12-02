@@ -4,9 +4,16 @@
 
 **The alert that gets through.**
 
-Pulse is a retro-style pager for unreliable networks. Send short, priority-labelled messages between browser tabs. Messages queue while you are offline and deliver when signal returns. Everything runs in the browser — no server, no backend, no AI.
+Pulse is a retro-style pager for unreliable networks. Send short, priority-labelled messages between browser tabs. Messages queue while you are offline and deliver when signal returns. Pulse has two ways to pass messages:
 
-> **Simulation note:** Pulse uses the browser's `BroadcastChannel` API to pass messages between tabs on the same device. It is a browser simulation, not a real network or radio system. It is not a replacement for emergency services or clinical communication systems.
+- **Demo link (no room code):** tabs on the same device talk to each other in the browser. No server is used.
+- **Relay (with a room code):** alerts pass through a small shared relay on the internet, so two devices can reach each other. See [Relay](#relay).
+
+There are no accounts and no AI.
+
+> **Simulation note:** Without a room code, Pulse uses the browser's `BroadcastChannel` API to pass messages between tabs on the same device. It is a browser simulation, not a real network or radio system.
+>
+> **Pulse is not a replacement for emergency services.** In an emergency, call them. Pulse needs some connection to send an alert. Without one, the alert waits on the device.
 
 ---
 
@@ -31,6 +38,57 @@ Pulse is a retro-style pager for unreliable networks. Send short, priority-label
 
 ---
 
+## Relay
+
+The relay lets two devices on different machines exchange alerts. It needs an internet connection. Alerts are queued offline and delivered when the connection returns. While there is no connection, the alert shows "Waiting for signal" and is "Sent when you are back online".
+
+> **Do not send private information.** Alerts pass through a shared relay and stay there for up to 24 hours.
+
+> **Pulse is not a replacement for emergency services.**
+
+### Use a room code on two devices
+
+A room code is a shared name. Devices with the same room code can alert each other.
+
+1. On the first device, open Settings (or the first screen). Tap **Generate**, then **Save**.
+2. Tell the code to your colleague. Use a phone call or a message. Anyone with the code can join the room, so share it only with people you trust.
+3. On the second device, type the same code and tap **Save**.
+4. Give each device a different name.
+
+A code is 6 to 32 letters, numbers or dashes. Letters are lower case. To go back to the demo link, clear the code and tap **Save**.
+
+### What the relay keeps
+
+- Each device has its own mailbox in the room.
+- A mailbox holds up to 200 alerts. When it is full, the oldest are dropped.
+- A mailbox is cleared 24 hours after its last new alert.
+- A device is forgotten by the room 24 hours after it last sent or checked.
+- Each alert is at most 4096 bytes.
+- Each room can send 60 alerts per minute. Past that, the device keeps the alert waiting and tries again.
+
+### Set up on Vercel
+
+The relay is two Vercel functions in `api/` (`send` and `poll`). They keep data in Upstash Redis.
+
+1. Create a Redis database at [Upstash](https://upstash.com).
+2. In your Vercel project, open Settings, then Environment Variables. Add:
+   - `UPSTASH_REDIS_REST_URL`
+   - `UPSTASH_REDIS_REST_TOKEN`
+3. Copy the values from the Upstash database page. Never commit them to the repository.
+4. Deploy.
+
+`.env.example` lists the two names with empty values. For local use, copy it to `.env.local` and fill it in. `.env` files are ignored by git.
+
+### Run locally without Upstash
+
+```bash
+npx vercel dev
+```
+
+With no variables set, the relay keeps alerts in memory in that one process. They are lost when it stops. This is for development only.
+
+---
+
 ## Scripts
 
 ```bash
@@ -45,7 +103,8 @@ npm run gen-icons  # Regenerate PNG icons from SVG via sharp (devDep)
 
 - **React 18 + TypeScript** (strict mode) · **Vite** build
 - **IndexedDB** (via idb) for offline message persistence
-- **BroadcastChannel** transport between tabs
+- **BroadcastChannel** transport between tabs (demo link)
+- **Vercel functions + Upstash Redis** relay between devices (optional, room code)
 - **vite-plugin-pwa** for installable PWA support
 - **vitest + Testing Library + fast-check** for property-based tests
 - System monospace font stack — no CDN, no network fonts

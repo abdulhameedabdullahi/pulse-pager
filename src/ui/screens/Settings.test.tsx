@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event } from "../../sync";
+import { overrideClock } from "../clock";
 import { openTabDb } from "../tabDb";
 import { renderApp } from "../testing";
 import type { RenderAppResult } from "../testing";
@@ -40,7 +41,11 @@ afterEach(() => {
   window.location.hash = "";
 });
 
-async function openSettings(online: boolean, tabId?: string): Promise<RenderAppResult> {
+async function openSettings(
+  online: boolean,
+  tabId?: string,
+  relay?: { initialRoom?: string },
+): Promise<RenderAppResult> {
   const id = tabId ?? `settings-${++counter}`;
   if (tabId === undefined) {
     const db = await openTabDb(id);
@@ -49,7 +54,7 @@ async function openSettings(online: boolean, tabId?: string): Promise<RenderAppR
     db.close();
   }
   window.location.hash = "#/settings";
-  app = await renderApp({ tabId: id });
+  app = await renderApp({ tabId: id, ...(relay ? { relay } : {}) });
   await screen.findByRole("switch", { name: /Airplane mode/ });
   return app;
 }
@@ -126,5 +131,84 @@ describe("Settings", () => {
   it("shows the simulation note", async () => {
     await openSettings(true);
     expect(screen.getByText(SIMULATION_NOTE)).toBeTruthy();
+  });
+});
+
+const WARNING =
+  "Alerts pass through a shared relay and stay there for up to 24 hours. Do not send private information.";
+const INVALID = "Room codes are 6 to 32 letters, numbers or dashes.";
+
+function roomStatus(): string {
+  const el = document.querySelector(".settings__room [role='status']");
+  return el?.textContent ?? "";
+}
+
+function roomField(): HTMLInputElement {
+  return screen.getByLabelText("Room code") as HTMLInputElement;
+}
+
+describe("Settings room code", () => {
+  it("has no room field when relay is missing, and still shows the warning", async () => {
+    await openSettings(true);
+    expect(screen.queryByLabelText("Room code")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Generate" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+    expect(screen.getByText(WARNING)).toBeTruthy();
+  });
+
+  it("Generate fills the field with 8 characters from a-z0-9", async () => {
+    await openSettings(true, undefined, {});
+    fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+    expect(roomField().value).toMatch(/^[a-z0-9]{8}$/);
+  });
+
+  it("Generate uses the room code from the clock", async () => {
+    await openSettings(true, undefined, {});
+    const restore = overrideClock({ roomCode: () => "abcd1234" });
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "Generate" }));
+      expect(roomField().value).toBe("abcd1234");
+    } finally {
+      restore();
+    }
+  });
+
+  it("Save with a valid code shows the message and switches", async () => {
+    const a = await openSettings(true, undefined, {});
+    expect(screen.getByText(SIMULATION_NOTE)).toBeTruthy();
+    fireEvent.change(roomField(), { target: { value: "  Clinic-01 " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(roomStatus()).toBe("Saved. Pulse now sends through room clinic-01.");
+    });
+    expect(a.switches).toEqual(["clinic-01"]);
+    expect(screen.queryByText(SIMULATION_NOTE)).toBeNull();
+    expect(screen.getByText("Alerts go through the relay when you have a connection.")).toBeTruthy();
+    expect(screen.getByText(WARNING)).toBeTruthy();
+  });
+
+  it("Save with an invalid code shows the message and does not switch", async () => {
+    const a = await openSettings(true, undefined, {});
+    fireEvent.change(roomField(), { target: { value: "ab" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(roomStatus()).toBe(INVALID);
+    });
+    expect(a.switches).toEqual([]);
+    expect(screen.getByText(SIMULATION_NOTE)).toBeTruthy();
+  });
+
+  it("Save with an empty field returns to the demo link", async () => {
+    const a = await openSettings(true, undefined, { initialRoom: "clinic-01" });
+    expect(roomField().value).toBe("clinic-01");
+    expect(screen.queryByText(SIMULATION_NOTE)).toBeNull();
+    fireEvent.change(roomField(), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => {
+      expect(roomStatus()).toBe("Saved. Pulse now uses the demo link between tabs.");
+    });
+    expect(a.switches).toEqual([""]);
+    expect(screen.getByText(SIMULATION_NOTE)).toBeTruthy();
+    expect(screen.getByText(WARNING)).toBeTruthy();
   });
 });

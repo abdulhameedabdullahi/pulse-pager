@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { BroadcastTransport } from "../transport/broadcast";
+import { loadRoom } from "../storage/relaySettings";
+import { SwitchableTransport, selectTransport } from "../transport/switchable";
+import { createRelayConfig, RelayContext } from "./relayConfig";
+import type { RelayConfig } from "./relayConfig";
 import { EmergencyBanner } from "./components/EmergencyBanner";
 import { FirstRun } from "./components/FirstRun";
 import { Nav } from "./components/Nav";
@@ -25,11 +28,16 @@ export interface AppProps {
   onStore?: (store: Store) => void;
 }
 
-async function buildServices(): Promise<Services> {
+async function buildServices(getDevice: () => string): Promise<Services> {
+  const db = await openTabDb();
+  const room = await loadRoom(db);
+  const select = (code: string) => selectTransport(code, { db, getDevice });
+  const switchable = new SwitchableTransport(select(room));
   return {
-    transport: new BroadcastTransport(),
-    db: await openTabDb(),
+    transport: switchable,
+    db,
     alerter: createAlerter(),
+    relay: createRelayConfig({ db, switchable, select, initialRoom: room }),
   };
 }
 
@@ -39,22 +47,25 @@ const STORAGE_FAILED_TEXT = "Pulse could not open its saved messages. Reload to 
 export function App({ services, onStore }: AppProps = {}) {
   const [store, setStore] = useState<Store | null>(null);
   const [failed, setFailed] = useState(false);
+  const [relay, setRelay] = useState<RelayConfig | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     let created: Store | null = null;
+    const getDevice = () => created?.getSnapshot().state?.device ?? "";
     const stopTracking = trackInteraction();
 
     async function boot(): Promise<void> {
       let resolved: Services;
       try {
-        resolved = services ?? (await buildServices());
+        resolved = services ?? (await buildServices(getDevice));
       } catch {
         if (!cancelled) setFailed(true);
         return;
       }
       if (cancelled) return;
       created = createStore(resolved);
+      setRelay(resolved.relay ?? null);
       onStore?.(created);
       setStore(created);
       await created.start();
@@ -76,7 +87,9 @@ export function App({ services, onStore }: AppProps = {}) {
 
   return (
     <StoreContext.Provider value={store}>
-      <Shell />
+      <RelayContext.Provider value={relay}>
+        <Shell />
+      </RelayContext.Provider>
     </StoreContext.Provider>
   );
 }

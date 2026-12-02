@@ -18,7 +18,9 @@ export interface MessageRecord extends Message {
 
 export type SettingRecord =
   | { readonly name: "device"; readonly value: string }
-  | { readonly name: "online"; readonly value: boolean };
+  | { readonly name: "online"; readonly value: boolean }
+  | { readonly name: "room"; readonly value: string }
+  | { readonly name: `relayCursor:${string}`; readonly value: number };
 
 export interface PulseDB extends DBSchema {
   messages: {

@@ -37,14 +37,25 @@ export function createRunner(
         onPersist(state);
         continue;
       }
-      const { ok } = transport.send(effect.envelope);
-      if (effect.envelope.kind === "MESSAGE") {
-        dispatch({
-          type: "SEND_RESULT",
-          id: effect.envelope.message.id,
-          ok,
-          now: now(),
-        });
+      const { envelope } = effect;
+      const reportResult = (ok: boolean): void => {
+        if (envelope.kind === "MESSAGE") {
+          dispatch({
+            type: "SEND_RESULT",
+            id: envelope.message.id,
+            ok,
+            now: now(),
+          });
+        }
+      };
+      const sent = transport.send(envelope);
+      if (sent instanceof Promise) {
+        sent.then(
+          (r) => reportResult(r.ok),
+          () => reportResult(false),
+        );
+      } else {
+        reportResult(sent.ok);
       }
     }
   }

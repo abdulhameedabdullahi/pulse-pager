@@ -1,0 +1,170 @@
+# Implementation Plan: relay-transport
+## Overview
+Add the relay in small steps, in this order: validation, store, send handler, poll handler, Upstash adapter, RelayTransport, cursor persistence, transport selection, Settings UI, property tests, end-to-end test, cursor test, README. Each step ends with `npm run typecheck` and `npm test` passing.
+
+Changes outside new files are small and listed here so none is a surprise:
+- `src/transport/types.ts` and `src/transport/runner.ts`: `send` may return a promise (task 6).
+- `src/storage/db.ts`: two new shapes in the `SettingRecord` type (task 7).
+- `src/ui/store.ts`: one optional field `relay?` on `Services` (task 8).
+- `src/ui/App.tsx`, `src/ui/screens/Settings.tsx`, `src/ui/components/FirstRun.tsx`, `src/ui/clock.ts` (tasks 8 and 9).
+- `tsconfig.json` (adds `api`), `.gitignore`, `README.md` (tasks 3 and 13).
+
+Nothing in `src/domain`, `src/sync` or `src/transport/broadcast.ts` is edited. Implementation language: TypeScript, strict mode. No keys or secrets in any file. No task is started until the user asks.
+## Tasks
+- [x] 1. Validation in `src/relay/validate.ts`
+  - [x] 1.1 Create the pure validators
+    - Export `validateRoom` (`^[a-z0-9-]{6,32}$`), `validateDevice` (trim, then 1 to 20 characters, no code points 0–31 or 127–159, not `*`), `validateRecipient` (`*` or a valid device), `validateSince` (missing gives 0; otherwise a whole number from 0 to `Number.MAX_SAFE_INTEGER`), and `validateEnvelope`
+    - `validateEnvelope` checks the shape of `MESSAGE`, `STATUS` and `HELLO`, returns a rebuilt copy with only the known fields, checks the UTF-8 size of `JSON.stringify` of the input is at most 4096 bytes (shape first, then size), and returns `BAD_ENVELOPE` or `ENVELOPE_TOO_LARGE`
+    - Every function returns `{ ok: true, value } | { ok: false, error }` and never throws; none reads the clock, env, DOM or storage
+    - Create `src/relay/index.ts` that re-exports the public names
+    - _Requirements: 1.1, 1.2, 1.3, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 5.5, 5.6_
+  - [x] 1.2 Write example tests in `src/relay/validate.test.ts`
+    - Edges: 5 and 6 and 32 and 33 character rooms, uppercase, `_`; device with only spaces, 20 and 21 characters, a tab, `\u007f`, `*`; envelopes at 4096 and 4097 bytes, including multi-byte characters; `since` of `-1`, `1.5`, `"abc"`, `""`
+    - _Requirements: 1.1, 1.2, 2.6, 2.7, 2.8, 5.6_
+- [x] 2. Store interface and in-memory store
+  - [x] 2.1 Create `src/relay/store.ts`
+    - Define `StoredEnvelope`, `Store` (`append`, `readSince`, `listDevices`, `touch`), `RateLimiter` (`hit`) and `Backend = { store, limiter }`; export the limits `MAX_PER_MAILBOX = 200`, `MAILBOX_TTL_MS = 24 h`, `SEQ_TTL_MS = 7 days`, `DEFAULT_SENDS_PER_MINUTE = 60`     
+    - Every method takes `now` as an argument
+    - _Requirements: 7.1, 7.7, 4.1, 4.3_
+  - [x] 2.2 Create `src/relay/memoryStore.ts`
+    - `createMemoryBackend()`: per-mailbox list and a separate Seq counter that is never reset; `append` assigns `lastSeq + 1`, drops the oldest above 200, and records the write time; a mailbox written 24 hours or more before `now` reads as empty; `readSince` returns Seq greater than `since` in Seq order and does not change anything; `touch` records the device time and `listDevices` skips devices not seen for 24 hours; `hit` keeps a counter per room and minute and returns `retryAfterSec`
+    - _Requirements: 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 4.5, 5.2, 5.3, 5.7, 6.1, 6.3, 7.2, 7.7_
+  - [x] 2.3 Write example tests in `src/relay/memoryStore.test.ts`
+    - Seq starts at 1; the 201st append drops the first; expiry at exactly 24 hours; a poll does not extend expiry; the counter survives expiry; the 60th and 61st hit in one minute and the first of the next minute; two rooms count separately
+    - _Requirements: 3.3, 3.4, 4.2, 4.3, 4.4, 6.1, 6.3_
+- [x] 3. Send handler
+  - [x] 3.1 Create `src/relay/handlers.ts` with `handleSend(request, deps)`
+    - `deps = { backend, now, limit? }`; accept only POST; parse JSON (`BAD_JSON`); validate in this order: room, `from`, `to`, envelope; then `limiter.hit` (429 `RATE_LIMITED` with `Retry-After`); then `touch(from)`; then `listDevices` for `*` (every Known_Device except `from`); then `append` to each target
+    - Respond `{ "ok": true }` with 200 (also when `*` has no other device); errors are `{ "error": CODE }` only; set `Cache-Control: no-store`; a thrown store error gives 503 `STORE_FAILED` with no cause in the body; nothing is logged
+    - A request that fails validation stores nothing and does not use the rate limit
+    - _Requirements: 1.4, 1.6, 1.7, 1.8, 2.7, 2.8, 3.1, 3.2, 3.5, 3.6, 3.7, 6.2, 6.3, 6.4, 6.5, 7.8_
+  - [x] 3.2 Create `api/_store.ts` and `api/send.ts`; add `api` to `tsconfig.json` `include`
+    - `_store.ts`: `getBackend()` returns the Upstash backend when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` are both set, otherwise one module-level memory backend (the Upstash import is wired in task 5); it is the only file that reads `process.env`
+    - `send.ts`: `export async function POST(request: Request)` calling `handleSend` with `Date.now`; other methods return 405 `METHOD_NOT_ALLOWED`
+    - _Requirements: 7.6, 8.4_
+  - [x] 3.3 Write handler tests in `src/relay/handlers.send.test.ts` (`// @vitest-environment node`)
+    - 200: valid to a named device; valid to `*` with two other known devices; valid to `*` with none (nothing stored)
+    - 400: bad room; bad `from`; bad `to`; bad JSON; bad envelope; 4097-byte envelope; each leaves the store unchanged
+    - 429: the 61st valid send in a minute, with `Retry-After`; a different room is not affected; invalid sends do not use the quota; a custom `limit`
+    - 503: a store that throws; the body has no cause
+    - _Requirements: 1.4, 1.6, 1.8, 2.7, 2.8, 3.1, 3.2, 3.6, 3.7, 6.1, 6.2, 6.3, 6.4, 6.5, 7.8_
+- [x] 4. Poll handler
+  - [x] 4.1 Add `handlePoll(request, deps)` to `src/relay/handlers.ts`
+    - Accept only GET; read `room`, `device` and `since` from the query; validate room, device and `since` (`BAD_ROOM`, `BAD_DEVICE`, `BAD_SINCE`); `touch(device)`; `readSince`; respond `{ envelopes: [{ seq, envelope }], cursor }` with `cursor` equal to the highest returned Seq, or `since` when none; never remove anything; no rate limit
+    - _Requirements: 1.5, 3.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 6.6, 7.8_
+  - [x] 4.2 Create `api/poll.ts`
+    - `export async function GET(request: Request)` calling `handlePoll`; other methods return 405
+    - _Requirements: 5.1_
+  - [x] 4.3 Write handler tests in `src/relay/handlers.poll.test.ts` (`// @vitest-environment node`)
+    - 200: empty mailbox returns `cursor` equal to `since`; envelopes after `since` in order; `since` missing is 0; two identical polls return the same body; a poll does not remove envelopes; a poll makes the device a Known_Device so a later `*` reaches it
+    - 400: bad room, bad device, `since` of `-1`, `1.5`, `abc`
+    - 503: a store that throws
+    - _Requirements: 1.5, 3.5, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 7.8_
+- [x] 5. Upstash adapter
+  - [x] 5.1 Create `src/relay/upstashStore.ts`
+    - `createUpstashBackend({ url, token, fetch? })` implementing `Store` and `RateLimiter` with `fetch` only; each command is a JSON array in a POST body with `Authorization: Bearer <token>`; room and device go only into key names and arguments, never into the URL
+    - Keys: `pulse:{room}:mb:{device}` (sorted set; member `"{seq}:{json}"`), `pulse:{room}:seq:{device}` (7-day expiry), `pulse:{room}:dev` (hash of last-seen times, 24-hour expiry), `pulse:{room}:rl:{minute}` (120-second expiry)
+    - `append` is one `EVAL`: INCR seq, EXPIRE seq, ZADD, ZREMRANGEBYRANK 0 -201, EXPIRE mailbox 86400, return seq; `readSince` uses `ZRANGEBYSCORE (since +inf LIMIT 0 200` and parses members; `touch` and `listDevices` use HSET / HGETALL with the 24-hour filter; `hit` uses INCR and EXPIRE
+    - Any non-2xx response, network error or `error` field throws
+    - _Requirements: 7.3, 7.4, 7.5, 4.1, 4.2, 4.3, 4.4, 4.5, 3.3, 3.4, 6.1, 8.1_
+  - [x] 5.2 Wire `api/_store.ts` to the adapter and write `src/relay/upstashStore.test.ts`
+    - `getBackend()` reads the two env variables and chooses Upstash only when both are set
+    - With a fake `fetch`: command arrays have the expected shape; the token is only in the header; room and device are not in the URL; a non-2xx or an `error` field throws; members with `:` or `{` in the body parse back correctly; a device name that contains `:` does not collide with another key
+    - _Requirements: 7.3, 7.4, 7.5, 7.6, 8.1, 8.4_
+- [x] 6. RelayTransport
+  - [x] 6.1 Let `Transport.send` return a promise (small, backward-compatible change)
+    - `src/transport/types.ts`: `send(envelope): { readonly ok: boolean } | Promise<{ readonly ok: boolean }>`
+    - `src/transport/runner.ts`: when `send` returns a promise, wait for it, then dispatch `SEND_RESULT` for a `MESSAGE` with `ok`; a rejection counts as `ok: false`; a plain object takes the same path as before; do not change how `WENT_ONLINE` and `WENT_OFFLINE` are handled
+    - Add runner tests for an async `ok: true`, an async `ok: false` and a rejected promise; run every existing runner and UI test unchanged
+    - _Requirements: 9.7, 9.8_
+  - [x] 6.2 Create `src/transport/relay.ts`
+    - `RelayTransport` implements `Transport` with the options in the design: `room`, `getDevice`, `cursors`, `fetch`, `pollMs` (3000), `setInterval`, `clearInterval`
+    - `send`: `{ ok: false }` at once when offline or no device name; otherwise POST `/api/send` with `{ room, from, to, envelope }`, `to` is `message.to` for a `MESSAGE` and `*` otherwise; `{ ok: true }` only on a 2xx; any throw gives `{ ok: false }`
+    - `setOnline(true)` polls at once and starts the timer; `setOnline(false)` clears the timer and ignores the result of a poll in progress; `pollOnce` skips when offline, when a poll is running or when the device name is empty; it passes envelopes to the handler in Seq order, then moves the cursor; a failed poll is ignored
+    - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8_
+  - [x] 6.3 Write example tests in `src/transport/relay.test.ts`
+    - Offline: no `fetch` call for send or poll; going online polls at once and then every 3 s (fake timers); a 500, a network error and a 2xx give the right `ok`; the body of the POST; `to` is `*` for STATUS and HELLO; a poll that finishes after going offline passes nothing to the handler; no overlapping polls; a throwing handler keeps the cursor where it was
+    - _Requirements: 9.1, 9.2, 9.4, 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7_
+- [x] 7. Cursor persistence
+  - [x] 7.1 Create `src/storage/relaySettings.ts` and extend the `SettingRecord` type
+    - Add `{ name: "room"; value: string }` and `{ name: `relayCursor:${string}`; value: number }` to `SettingRecord` in `src/storage/db.ts` (type only; DB version stays 1; `loadState` ignores these names)
+    - Export `loadRoom(db)`, `saveRoom(db, room)`, and `createCursorStore(db, room, device)` returning `{ load(), save(n) }`; a missing or non-number record loads as 0; the record name is `relayCursor:{room}:{device}`
+    - _Requirements: 11.2, 11.3, 11.5, 12.11_
+  - [x] 7.2 Connect the cursor store to `RelayTransport`
+    - Load the cursor before the first poll; save after each handled batch; a failed load starts at 0; a failed save keeps the in-memory cursor and keeps working
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+  - [x] 7.3 Write tests in `src/storage/relaySettings.test.ts` and `src/transport/relay.cursor.test.ts`
+    - With `fake-indexeddb`: round trip; different room or device gives a different cursor; a bad record loads as 0; a transport rebuilt on the same storage does not deliver an envelope at or below the saved cursor; a failing `cursors.load` and a failing `cursors.save`
+    - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
+- [x] 8. Transport selection
+  - [x] 8.1 Create `src/transport/switchable.ts`
+    - `SwitchableTransport` implements `Transport` and wraps one inner transport; `use(next)` sets the old one offline, re-registers the saved handler on `next` and gives it the current online flag
+    - `selectTransport(room, deps)`: empty room gives the cached `BroadcastTransport` (one `BroadcastChannel`, reused); otherwise a new `RelayTransport` with `getDevice`, the cursor store and the room
+    - _Requirements: 12.6, 12.12_
+  - [x] 8.2 Create `src/ui/relayConfig.ts` and wire `App`
+    - `RelayConfig` type, `RelayContext` and `useRelay()` (returns `null` when none is given); `createRelayConfig({ db, switchable, select })` whose `saveRoom` trims and lowercases, accepts `""` or a valid Room_Code (using `validateRoom`), writes the `room` record first, switches only after the write succeeds, and returns the plain messages from the design
+    - `src/ui/store.ts`: add optional `relay?: RelayConfig` to `Services` (type only)
+    - `src/ui/App.tsx`: `buildServices` reads the saved room, builds the `SwitchableTransport`, passes `relay` in `Services`, and `App` provides `RelayContext`; `getDevice` reads `store.getSnapshot().state?.device ?? ""`; when no `relay` is given, behaviour is exactly as today
+    - _Requirements: 12.6, 12.7, 12.9, 12.10, 12.11, 12.12_
+  - [x] 8.3 Write tests in `src/transport/switchable.test.ts` and `src/ui/relayConfig.test.ts`
+    - Empty room uses Broadcast; a valid room uses Relay; invalid input saves nothing and does not switch; a failed write keeps the old transport; switching keeps the handler and the online flag; messages in outbox, sent and inbox are unchanged after a switch
+    - _Requirements: 12.5, 12.6, 12.9, 12.10, 12.12_
+- [x] 9. Settings UI
+  - [x] 9.1 Add `newRoomCode()` to `src/ui/clock.ts`
+    - 8 characters from `a-z0-9`; use `crypto.getRandomValues` and drop bytes of 252 or more; `Math.random` fallback; add an optional `roomCode` to `overrideClock`; extend `clock.test.ts`
+    - _Requirements: 12.2, 12.3_
+  - [x] 9.2 Add the Room code section to `src/ui/screens/Settings.tsx`
+    - A labelled text field, a "Generate" button and a "Save" button (each at least 44 by 44 px, visible focus ring); "Generate" fills the field from `newRoomCode()`; "Save" calls `relay.saveRoom` and shows the returned message in an element with `role="status"`; shown only when `useRelay()` is not `null`
+    - Always show the Plain_Warning text: "Alerts pass through a shared relay and stay there for up to 24 hours. Do not send private information."
+    - Show `SIMULATION_NOTE` only while no Room_Code is saved; with a saved code show "Alerts go through the relay when you have a connection."
+    - _Requirements: 12.1, 12.2, 12.5, 12.7, 12.8, 12.9, 12.10, 12.13, 12.14, 13.1, 13.2_
+  - [x] 9.3 Add the optional Room code field to `src/ui/components/FirstRun.tsx`
+    - Same field and "Generate" button, and the Plain_Warning next to them; on "Continue", save the room first, show the message and stay on the screen if it is invalid, then call `store.finishFirstRun`; show `PHRASES.demoLink` only while the field is empty
+    - _Requirements: 12.4, 12.5, 12.7, 12.9, 12.13, 13.3_
+  - [x] 9.4 Write UI tests in `Settings.test.tsx` and `FirstRun.test.tsx` and update `contrast.test.ts` if a new pair is used
+    - Generate gives 8 characters from `a-z0-9` (fixed with `overrideClock`); Save with a valid code shows the message and switches; Save with `ab` shows "Room codes are 6 to 32 letters, numbers or dashes." and does not switch; empty Save returns to the demo link; the warning text is exact and always present; no room field when `relay` is missing; the demo-link sentence is hidden while a code is saved; the existing Settings and FirstRun tests still pass
+    - _Requirements: 12.1, 12.2, 12.4, 12.5, 12.8, 12.9, 12.13, 12.14, 13.1, 13.2, 13.3_
+- [x] 10. Property tests R1 to R4
+  - [x] 10.1 Create `src/test-utils/relayArbitraries.ts`
+    - Arbitraries for strings near the room and device rules, arbitrary JSON values, valid and invalid envelopes of each kind, padded envelopes around 4096 bytes, and sequences of sends with named and `*` recipients
+    - _Requirements: 1.1, 1.2, 2.1, 2.6, 3.1, 3.2_
+  - [x] 10.2 R1 Validation in `src/relay/validate.property.test.ts`
+    - Room, device and envelope accepted exactly as the rules say, checked against an independent reference; through `handleSend`, every rejected input gives 400 and the store is unchanged
+    - _Requirements: 1.1, 1.2, 1.4, 2.1, 2.2, 2.3, 2.4, 2.6, 2.7, 2.8_
+  - [x] 10.3 R2 Ordering in `src/relay/store.property.test.ts`
+    - For any sequence of sends, Seq is strictly increasing per mailbox and `readSince(.., 0)` returns the writes in that order
+    - _Requirements: 3.1, 3.2, 3.3, 5.3_
+  - [x] 10.4 R3 No duplicates in a poll window in the same file
+    - Every polled Seq is greater than `since`; polling with the returned cursor returns nothing at or below it; polling does not change the mailbox
+    - _Requirements: 5.2, 5.4, 5.7, 5.8_
+  - [x] 10.5 R4 Caps in the same file
+    - A mailbox never holds more than 200 envelopes and keeps the newest; Seq stays higher than every earlier Seq after 24-hour expiry
+    - _Requirements: 3.4, 4.1, 4.2, 4.3_
+  - [x] 10.6 Run R2 to R4 against both the in-memory store and the Upstash adapter
+    - The adapter runs against a small fake Redis (a map and a sorted set that implement only the commands the adapter uses) so both implementations meet the same properties
+    - _Requirements: 3.3, 4.1, 4.2, 5.2, 7.3_
+- [x] 11. Property test R5: end to end
+  - [x] 11.1 Build the test harness in `src/transport/relay.e2e.test.ts`
+    - Two `createRunner` engines with two `RelayTransport`s; a `fetch` that calls `handleSend` and `handlePoll` on one in-memory backend; fake timers and one shared fake clock; per-call fault injection (network error, 5xx, dropped poll) from the generated schedule; the handler limit raised
+    - _Requirements: 3.1, 3.2, 9.4, 9.5, 10.1, 10.4_
+  - [x] 11.2 R5 property
+    - Generate a schedule of message creation on A and B, airplane-mode toggles on both and fault flags; run it, then set both online, stop faults, advance time until settled; assert every message is in the receiver inbox exactly once, and shown as delivered at the sender
+    - Add an example test that a 429 makes `send` return `{ ok: false }` and the message is sent after the next minute
+    - _Requirements: 3.1, 3.2, 3.3, 6.2, 9.4, 9.5, 9.6, 10.1, 10.2, 10.3, 10.4, 10.5_
+- [x] 12. Property test R6: cursor persistence
+  - [x] 12.1 R6 in `src/transport/relay.cursor.property.test.ts`
+    - For any history of writes and polls: save the cursor, build a new `RelayTransport` on the same `fake-indexeddb` database (a reload), poll again, and assert it passes no envelope the first transport already handled
+    - _Requirements: 11.1, 11.2, 11.3, 11.4_
+- [x] 13. README and `.env.example`
+  - [x] 13.1 Create `.env.example` and fix `.gitignore`
+    - `.env.example` contains `UPSTASH_REDIS_REST_URL=` and `UPSTASH_REDIS_REST_TOKEN=` with empty values and a one-line comment
+    - `.gitignore` already ignores `.env` and `.env.*`; add `!.env.example` after them so the example file is committed; check with `git check-ignore -v .env .env.example`
+    - Add a test in `src/relay/noSecrets.test.ts` that no file under `src` or `api` reads these variables except `api/_store.ts`, and that `.env.example` has empty values
+    - _Requirements: 8.1, 8.2, 8.3, 8.4_
+  - [x] 13.2 Update `README.md`
+    - A "Relay" section: what a room code is and how to share it; alerts stay on the relay for up to 24 hours; the relay needs an internet connection; "Alerts are queued offline and delivered when the connection returns."; Pulse is not a replacement for emergency services; how to set the two Upstash variables on Vercel; how to run with `vercel dev` and no variables (in-memory, one process only)
+    - Update the lines that say there is no server or backend, and the simulation note, so they are true for both modes (demo link when no room code, relay when there is one); do not claim that Pulse works with no connection
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
+  - [x] 13.3 Final check
+    - Run `npm run typecheck`, `npm test` and `npm run build`; confirm `git status` shows no changes under `src/domain`, `src/sync` or `src/transport/broadcast.ts`
+    - _Requirements: 9.8_
