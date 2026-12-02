@@ -152,7 +152,10 @@ a {
 
 .app__main {
   grid-area: main;
-  padding: 1rem;
+  padding: var(--space-4);
+  /* Comfortable minimum so content never touches edges at 360px */
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .app__loading {
@@ -399,8 +402,9 @@ a {
 .inbox__row--unread .inbox__from::before {
   content: "● ";
   color: var(--lcd);
-  font-size: 0.6rem;
+  font-size: 0.55rem;
   vertical-align: middle;
+  text-shadow: var(--glow);
 }
 
 .inbox__link {
@@ -535,6 +539,19 @@ a {
   box-shadow: var(--glow);
 }
 
+/* Priority-specific selected colours — maintain hierarchy */
+.compose__priority--emergency.compose__priority--selected {
+  background: var(--alert);
+  border-color: var(--alert);
+  box-shadow: var(--alert-glow);
+}
+
+.compose__priority--urgent.compose__priority--selected {
+  background: var(--urgent);
+  border-color: var(--urgent);
+  box-shadow: var(--urgent-glow);
+}
+
 .compose__priority--selected .text-alert {
   color: var(--night);
 }
@@ -558,12 +575,16 @@ a {
 
 .compose__send {
   width: 100%;
-  margin-top: 0.5rem;
-  padding: 0.75rem;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
   font-size: 1rem;
   font-weight: bold;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.compose__send:not(:disabled):hover {
+  box-shadow: var(--glow-strong);
 }
 
 /* =====================================================
@@ -748,8 +769,12 @@ a {
    SETTINGS
    ===================================================== */
 
+.settings {
+  max-width: 32rem;
+}
+
 .settings > * + * {
-  margin-top: 1.25rem;
+  margin-top: var(--space-5);
 }
 
 .settings h1 {

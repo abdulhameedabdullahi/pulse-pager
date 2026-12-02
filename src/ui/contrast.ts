@@ -24,6 +24,7 @@ export const PAIR_LIST: readonly Pair[] = [
   { text: "urgent", background: "night", use: "urgent alert text" },
   { text: "night", background: "alert", use: "text inside an emergency button or banner" },
   { text: "night", background: "lcd", use: "text on LCD panels and selected buttons" },
+  { text: "night", background: "urgent", use: "text in urgent priority selected button" },
 ];
 
 function channel(value: number): number {
