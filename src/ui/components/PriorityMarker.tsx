@@ -4,8 +4,8 @@ import { priorityLabel } from "../copy";
 function Icon({ priority }: { priority: Priority }) {
   const common = {
     className: "priority-marker__icon",
-    width: 16,
-    height: 16,
+    width: 14,
+    height: 14,
     viewBox: "0 0 16 16",
     "aria-hidden": true,
     focusable: false,
@@ -14,7 +14,6 @@ function Icon({ priority }: { priority: Priority }) {
 
   switch (priority) {
     case "emergency":
-      // Triangle with a bar and a dot.
       return (
         <svg {...common}>
           <path d="M8 1 L15 14 L1 14 Z" />
@@ -31,7 +30,7 @@ function Icon({ priority }: { priority: Priority }) {
     case "routine":
       return (
         <svg {...common}>
-          <circle cx="8" cy="8" r="3" />
+          <circle cx="8" cy="8" r="3.5" />
         </svg>
       );
   }

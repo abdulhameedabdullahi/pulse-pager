@@ -17,16 +17,23 @@ export function MessageDetail({ id }: { id: string }) {
   const message = inboxMessage ?? otherMessage;
   const needsRead = inboxMessage?.status === "delivered";
 
-  // Mark the message as read once per id.
   useEffect(() => {
     if (!needsRead || readFor.current.has(id)) return;
     readFor.current.add(id);
     store.markRead(id);
   }, [id, needsRead, store]);
 
+  const backRoute = inboxMessage
+    ? routeToHash({ name: "inbox" })
+    : routeToHash({ name: "sent" });
+  const backLabel = inboxMessage ? "← Inbox" : "← Sent";
+
   if (!message) {
     return (
       <section className="detail">
+        <a className="detail__back" href={routeToHash({ name: "inbox" })}>
+          ← Inbox
+        </a>
         <h1>{PHRASES.notFound}</h1>
         <a className="detail__link" href={routeToHash({ name: "inbox" })}>
           Back to inbox
@@ -39,8 +46,14 @@ export function MessageDetail({ id }: { id: string }) {
 
   return (
     <section className="detail">
-      <h1 className="visually-hidden">Message</h1>
-      <PriorityMarker priority={message.priority} />
+      <a className="detail__back" href={backRoute}>
+        {backLabel}
+      </a>
+
+      <div className="detail__priority">
+        <PriorityMarker priority={message.priority} />
+      </div>
+
       <dl className="detail__fields">
         <dt>From</dt>
         <dd className="detail__from">{message.from}</dd>
@@ -48,19 +61,11 @@ export function MessageDetail({ id }: { id: string }) {
         <dd className="detail__to">{message.to}</dd>
         <dt>Status</dt>
         <dd className="detail__status">{statusWord(message.status)}</dd>
+        <dt>Sent</dt>
+        <dd>{formatTime(message.createdAt)}</dd>
       </dl>
-      <p className="detail__body">{message.body}</p>
 
-      <h2 className="detail__heading">History</h2>
-      <ul className="detail__history">
-        {message.history.map((entry, i) => (
-          <li key={`${entry.status}-${i}`}>
-            <span className="detail__history-status">{statusWord(entry.status)}</span>
-            {" · "}
-            <span className="detail__history-time">{formatTime(entry.at)}</span>
-          </li>
-        ))}
-      </ul>
+      <p className="detail__body">{message.body}</p>
 
       {inboxMessage &&
         (acknowledged ? (
@@ -74,6 +79,17 @@ export function MessageDetail({ id }: { id: string }) {
             Got it
           </button>
         ))}
+
+      <h2 className="detail__heading">Status history</h2>
+      <ul className="detail__history">
+        {message.history.map((entry, i) => (
+          <li key={`${entry.status}-${i}`}>
+            <span className="detail__history-status">{statusWord(entry.status)}</span>
+            {" · "}
+            <span className="detail__history-time">{formatTime(entry.at)}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

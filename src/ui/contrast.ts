@@ -4,6 +4,7 @@ export const SEED = {
   lcd: "#b6f2a0",
   alert: "#ff5a4f",
   muted: "#8aa293",
+  urgent: "#f5a623",
 } as const;
 
 export interface Pair {
@@ -20,6 +21,7 @@ export const PAIR_LIST: readonly Pair[] = [
   { text: "lcd", background: "night", use: "main text" },
   { text: "muted", background: "night", use: "secondary text" },
   { text: "alert", background: "night", use: "emergency text" },
+  { text: "urgent", background: "night", use: "urgent alert text" },
   { text: "night", background: "alert", use: "text inside an emergency button or banner" },
   { text: "night", background: "lcd", use: "text on LCD panels and selected buttons" },
 ];

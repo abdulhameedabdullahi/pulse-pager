@@ -5,11 +5,11 @@ import type { Priority } from "../../domain";
 import { PriorityMarker } from "../components/PriorityMarker";
 import { composeError, PHRASES } from "../copy";
 import { routeToHash } from "../route";
-import { useStore } from "../useStore";
+import { useSnapshot, useStore } from "../useStore";
 
 const PRIORITIES: readonly { value: Priority; label: string }[] = [
-  { value: "routine", label: "Routine" },
-  { value: "urgent", label: "Urgent" },
+  { value: "routine",   label: "Routine" },
+  { value: "urgent",    label: "Urgent" },
   { value: "emergency", label: "Emergency" },
 ];
 
@@ -17,6 +17,7 @@ const MAX_LENGTH = 140;
 
 export function Compose() {
   const store = useStore();
+  const { state } = useSnapshot();
   const [to, setTo] = useState("");
   const [body, setBody] = useState("");
   const [priority, setPriority] = useState<Priority>("routine");
@@ -29,12 +30,19 @@ export function Compose() {
 
   const trimmedTo = to.trim();
   const length = body.trim().length;
-  // Ask the domain whether it would reject this input. The id and time are
-  // placeholders and are thrown away.
+  const remaining = MAX_LENGTH - length;
   const check = createMessage({ from: "", to: trimmedTo, body, priority }, "check", 0);
   const bodyHint = check.ok ? "" : composeError(check.error);
   const toHint = trimmedTo === "" ? PHRASES.noRecipient : "";
   const canSend = check.ok && trimmedTo !== "";
+  const isOffline = state !== null && !state.online;
+
+  const counterClass =
+    remaining < 0
+      ? "compose__counter compose__counter--over"
+      : remaining <= 20
+        ? "compose__counter compose__counter--warn"
+        : "compose__counter";
 
   function onSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -78,9 +86,8 @@ export function Compose() {
             type="text"
             value={to}
             autoComplete="off"
-            onChange={(e) => {
-              setTo(e.target.value);
-            }}
+            placeholder="Device name…"
+            onChange={(e) => { setTo(e.target.value); }}
           />
         </div>
 
@@ -91,11 +98,10 @@ export function Compose() {
             rows={4}
             value={body}
             aria-describedby={hintId}
-            onChange={(e) => {
-              setBody(e.target.value);
-            }}
+            placeholder="Up to 140 characters…"
+            onChange={(e) => { setBody(e.target.value); }}
           />
-          <p className="compose__counter" id={hintId}>
+          <p className={counterClass} id={hintId}>
             {length} / {MAX_LENGTH}
           </p>
         </div>
@@ -112,9 +118,7 @@ export function Compose() {
               return (
                 <button
                   key={p.value}
-                  ref={(el) => {
-                    radios.current[index] = el;
-                  }}
+                  ref={(el) => { radios.current[index] = el; }}
                   type="button"
                   role="radio"
                   aria-checked={selected}
@@ -122,15 +126,11 @@ export function Compose() {
                   tabIndex={selected ? 0 : -1}
                   className={
                     selected
-                      ? "compose__priority compose__priority--selected"
+                      ? `compose__priority compose__priority--${p.value} compose__priority--selected`
                       : "compose__priority"
                   }
-                  onClick={() => {
-                    setPriority(p.value);
-                  }}
-                  onKeyDown={(e) => {
-                    onRadioKey(e, index);
-                  }}
+                  onClick={() => { setPriority(p.value); }}
+                  onKeyDown={(e) => { onRadioKey(e, index); }}
                 >
                   <PriorityMarker priority={p.value} />
                 </button>
@@ -140,6 +140,11 @@ export function Compose() {
         </div>
 
         <div className="compose__hints" aria-live="polite">
+          {isOffline && (
+            <p className="compose__offline-hint">
+              ✈ Offline — alert will send when signal returns.
+            </p>
+          )}
           {toHint !== "" && <p className="text-muted">{toHint}</p>}
           {bodyHint !== "" && <p className="text-muted">{bodyHint}</p>}
           {sendError !== "" && (
