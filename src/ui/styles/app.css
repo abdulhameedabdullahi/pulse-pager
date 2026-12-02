@@ -956,3 +956,78 @@ a {
     font-size: 0.85rem;
   }
 }
+
+/* =====================================================
+   DEVICE SHELL — wide screens ≥ 1280 px
+   Shows the app as a centred physical pager device.
+   Must come after the 900px block (Shell test requirement).
+   ===================================================== */
+
+@media (min-width: 1280px) {
+  body {
+    display: flex;
+    justify-content: center;
+    padding: 2.5rem 1rem 2.5rem;
+    /* Subtle surface gradient behind the device */
+    background: radial-gradient(ellipse at 50% 20%, #121f17 0%, var(--night) 70%);
+  }
+
+  #root {
+    min-height: auto;
+    flex: 0 0 auto;
+  }
+
+  /* Override sidebar grid → mobile-style grid inside the device frame */
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      "strip"
+      "main"
+      "nav";
+    min-height: var(--device-min-height);
+    max-width: var(--device-max-width);
+    width: var(--device-max-width);
+    border-radius: var(--radius-device);
+    border: 2px solid var(--device-border);
+    box-shadow: var(--shadow-device);
+    overflow: hidden;
+  }
+
+  /* Hardware-key nav (bottom, like a real pager) */
+  .nav {
+    position: sticky;
+    bottom: 0;
+    border-top: 2px solid var(--lcd);
+    border-right: 0;
+    background: var(--device-bg);
+  }
+
+  .nav__list {
+    flex-direction: row;
+  }
+
+  .nav__link {
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-2) var(--space-1);
+    font-size: var(--text-xs);
+    gap: 0.15rem;
+    background: var(--device-bg);
+  }
+
+  .nav__link:hover {
+    background: rgba(182, 242, 160, 0.07);
+    color: var(--lcd);
+  }
+
+  .nav__link[aria-current="page"] {
+    background: var(--lcd);
+    color: var(--night);
+    box-shadow: none;
+  }
+
+  .nav__link[aria-current="page"] .nav__icon {
+    opacity: 1;
+  }
+}
