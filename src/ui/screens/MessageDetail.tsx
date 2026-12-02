@@ -2,8 +2,11 @@ import { useEffect, useRef } from "react";
 import { formatTime } from "../clock";
 import { PriorityMarker } from "../components/PriorityMarker";
 import { PHRASES, statusWord } from "../copy";
+import type { Status } from "../../domain/types";
 import { routeToHash } from "../route";
 import { useSnapshot, useStore } from "../useStore";
+
+const STATUS_STEPS: Status[] = ["queued", "sent", "delivered", "read", "acknowledged"];
 
 export function MessageDetail({ id }: { id: string }) {
   const store = useStore();
@@ -80,8 +83,29 @@ export function MessageDetail({ id }: { id: string }) {
           </button>
         ))}
 
-      <h2 className="detail__heading">Status history</h2>
-      <ul className="detail__history">
+      <h2 className="detail__heading">Delivery</h2>
+      <ul className="detail__timeline" aria-hidden="true">
+        {STATUS_STEPS.map((step) => {
+          const entry = message.history.find((h) => h.status === step);
+          const done = entry !== undefined;
+          return (
+            <li
+              key={step}
+              className={`detail__timeline-step${done ? " detail__timeline-step--done" : ""}`}
+            >
+              <span className="detail__timeline-dot" />
+              <span className="detail__timeline-label">
+                {statusWord(step)}
+                {done && entry.at && (
+                  <span className="detail__timeline-time">{formatTime(entry.at)}</span>
+                )}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <ul className="detail__history visually-hidden">
         {message.history.map((entry, i) => (
           <li key={`${entry.status}-${i}`}>
             <span className="detail__history-status">{statusWord(entry.status)}</span>

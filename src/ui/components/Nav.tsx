@@ -50,6 +50,7 @@ const ITEMS: ReadonlyArray<{ name: NavName; label: string; Icon: () => JSX.Eleme
 
 export function Nav({ route }: { route: Route }) {
   const { state } = useSnapshot();
+  const unread = state?.inbox.filter((m) => m.status === "delivered").length ?? 0;
 
   let current: NavName | null;
   if (route.name === "message") {
@@ -75,7 +76,14 @@ export function Nav({ route }: { route: Route }) {
               href={routeToHash({ name: item.name })}
               aria-current={current === item.name ? "page" : undefined}
             >
-              <item.Icon />
+              <span className="nav__icon-wrap">
+                <item.Icon />
+                {item.name === "inbox" && unread > 0 && (
+                  <span className="nav__badge" aria-hidden="true">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
+              </span>
               <span className="nav__label">{item.label}</span>
             </a>
           </li>

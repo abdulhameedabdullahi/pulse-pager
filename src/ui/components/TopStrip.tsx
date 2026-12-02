@@ -1,4 +1,5 @@
 import { waitingText } from "../copy";
+import { useRelay } from "../relayConfig";
 import { useSnapshot } from "../useStore";
 
 function PagerIcon() {
@@ -57,7 +58,12 @@ function SignalBars({ online }: { online: boolean }) {
 
 export function TopStrip() {
   const { state } = useSnapshot();
+  const relay = useRelay();
   if (!state) return null;
+
+  const room = relay?.getRoom() ?? null;
+  const isRelay = room !== null && room !== "";
+  const isDemoWithRelay = room !== null && room === "";
 
   const waiting = [...state.outbox, ...state.sent].filter(
     (m) => m.status === "queued",
@@ -68,6 +74,14 @@ export function TopStrip() {
       <PagerIcon />
       <span className="top-strip__device">{state.device}</span>
       <SignalBars online={state.online} />
+      {isRelay && (
+        <span className="top-strip__relay top-strip__relay--active" title={`Room: ${room}`}>
+          RELAY
+        </span>
+      )}
+      {isDemoWithRelay && (
+        <span className="top-strip__relay">DEMO</span>
+      )}
       {waiting > 0 && (
         <span className="top-strip__waiting">
           {waitingText(waiting)}
