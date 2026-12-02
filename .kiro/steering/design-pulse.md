@@ -1,27 +1,33 @@
 # Design: Pulse
 
-The look is a pager: a dark case with a green LCD screen and a red alert light.
+The look is a pager: dark case, glowing LCD screen, red alert light. Calm when quiet.
+Impossible to miss when urgent.
 
-## Seed colours
-| Token | Hex | Use |
-|---|---|---|
-| night | `#0d1210` | App background, text on LCD and alert |
-| lcd | `#b6f2a0` | Main text on night, LCD screen panels |
-| alert | `#ff5a4f` | Emergency marker and alert text on night |
-| muted | `#8aa293` | Secondary text on night |
+## Colour palette
 
-## Contrast
-- Every text/background pair used in the UI is listed in a `PAIR_LIST`.
-- A test checks every pair in `PAIR_LIST`. Text must have a contrast ratio of at least 4.5:1.
-- Approximate ratios: lcd on night 14.6, muted on night 6.9, alert on night 6.2, night on alert 6.2.
-- alert on lcd (about 2.4) and muted on lcd fail. Do not use them for text.
-- Add a pair to `PAIR_LIST` before using it.
+| Token   | Hex       | Contrast on `night` | Use                               |
+|---------|-----------|---------------------|-----------------------------------|
+| night   | `#0d1210` | —                   | App background; text on lcd/alert |
+| lcd     | `#b6f2a0` | 14.6 : 1            | Main text; LCD screen fills       |
+| alert   | `#ff5a4f` | 6.2 : 1             | Emergency only (colour+icon+word) |
+| muted   | `#8aa293` | 6.9 : 1             | Secondary text, timestamps, hints |
+| urgent  | `#f5a623` | ~9.8 : 1            | Urgent priority accent            |
 
-## Emergency
-- Emergency is shown with colour AND an icon AND text. Never colour only.
-- Urgent and routine also carry a text label.
+## Contrast rules
 
-## Touch and layout
-- Touch targets are at least 44px by 44px.
-- Statuses are shown as text, not only icons.
-- Visible keyboard focus on every interactive element.
+- Every text/background pair used in the UI must be in `PAIR_LIST` in `src/ui/contrast.ts`.
+- A test checks every pair. Text must meet 4.5 : 1 minimum.
+- `alert on lcd` (~2.4) and `muted on lcd` fail — never use those for text.
+
+## Priority and emergency
+
+- Emergency: colour **and** icon **and** the word "EMERGENCY". Never colour alone.
+- Urgent and routine also carry a text label and icon.
+- Priority rows use left-border colour accent as a secondary cue, never the only cue.
+
+## Layout and accessibility
+
+- Touch targets at least 44 × 44 px (use `--target: 44px`).
+- Visible keyboard focus ring on every interactive element.
+- Statuses always shown as text, not icons only.
+- Full-width on narrow screens; centred pager-frame on screens ≥ 1024 px.
