@@ -1,6 +1,6 @@
-import { createMemoryBackend } from "../src/relay/memoryStore";
-import type { Backend } from "../src/relay/store";
-import { createUpstashBackend } from "../src/relay/upstashStore";
+import { createMemoryBackend } from "./_lib/memoryStore.js";
+import type { Backend } from "./_lib/store.js";
+import { createUpstashBackend } from "./_lib/upstashStore.js";
 
 // The only file that reads process.env.
 // One backend per process, chosen on first use. Memory is used when Upstash is

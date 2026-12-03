@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "api/poll.ts": { "runtime": "@vercel/node" },
+    "api/send.ts": { "runtime": "@vercel/node" }
+  }
+}

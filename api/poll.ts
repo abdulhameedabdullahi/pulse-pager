@@ -1,5 +1,5 @@
-import { handlePoll } from "../src/relay/handlers";
-import { getBackend } from "./_store";
+import { handlePoll } from "./_lib/handlers.js";
+import { getBackend } from "./_store.js";
 
 export async function GET(request: Request): Promise<Response> {
   return handlePoll(request, { backend: getBackend(), now: Date.now });
