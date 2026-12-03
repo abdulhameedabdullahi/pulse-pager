@@ -1,6 +1,0 @@
-{
-  "functions": {
-    "api/poll.ts": { "runtime": "edge" },
-    "api/send.ts": { "runtime": "edge" }
-  }
-}
