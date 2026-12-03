@@ -6,6 +6,7 @@ import type { RelayConfig } from "./relayConfig";
 import { EmergencyBanner } from "./components/EmergencyBanner";
 import { FirstRun } from "./components/FirstRun";
 import { Nav } from "./components/Nav";
+import { ReAlertBanner } from "./components/ReAlertBanner";
 import { TopStrip } from "./components/TopStrip";
 import { UpdatePrompt } from "./components/UpdatePrompt";
 import { Compose } from "./screens/Compose";
@@ -13,6 +14,7 @@ import { Inbox } from "./screens/Inbox";
 import { MessageDetail } from "./screens/MessageDetail";
 import { Sent } from "./screens/Sent";
 import { Settings } from "./screens/Settings";
+import { EscalationProvider } from "./escalation";
 import { createStore } from "./store";
 import type { Services, Store } from "./store";
 import { createAlerter, trackInteraction } from "./sound";
@@ -48,6 +50,10 @@ export function App({ services, onStore }: AppProps = {}) {
   const [store, setStore] = useState<Store | null>(null);
   const [failed, setFailed] = useState(false);
   const [relay, setRelay] = useState<RelayConfig | null>(null);
+  const [escalationDeps, setEscalationDeps] = useState<{
+    db: Services["db"];
+    alerter: Services["alerter"];
+  } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +72,7 @@ export function App({ services, onStore }: AppProps = {}) {
       if (cancelled) return;
       created = createStore(resolved);
       setRelay(resolved.relay ?? null);
+      setEscalationDeps({ db: resolved.db, alerter: resolved.alerter });
       onStore?.(created);
       setStore(created);
       await created.start();
@@ -83,13 +90,15 @@ export function App({ services, onStore }: AppProps = {}) {
   }, []);
 
   if (failed) return <p className="app__loading" role="alert">{STORAGE_FAILED_TEXT}</p>;
-  if (!store) return <p className="app__loading">{LOADING_TEXT}</p>;
+  if (!store || !escalationDeps) return <p className="app__loading">{LOADING_TEXT}</p>;
 
   return (
     <StoreContext.Provider value={store}>
-      <RelayContext.Provider value={relay}>
-        <Shell />
-      </RelayContext.Provider>
+      <EscalationProvider db={escalationDeps.db} alerter={escalationDeps.alerter}>
+        <RelayContext.Provider value={relay}>
+          <Shell />
+        </RelayContext.Provider>
+      </EscalationProvider>
     </StoreContext.Provider>
   );
 }
@@ -105,6 +114,7 @@ function Shell() {
     <div className="app">
       <TopStrip />
       <EmergencyBanner />
+      <ReAlertBanner />
       <UpdatePrompt />
       <Nav route={route} />
       <main className="app__main">

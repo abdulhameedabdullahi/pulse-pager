@@ -212,3 +212,46 @@ describe("Settings room code", () => {
     expect(screen.getByText(WARNING)).toBeTruthy();
   });
 });
+
+const DEMO_NOTE = "Demo mode: alerts escalate after 10 seconds.";
+
+describe("Settings fast escalation switch", () => {
+  it("switch is off by default and demo note is hidden", async () => {
+    await openSettings(true);
+    const sw = screen.getByRole("switch", { name: /Fast escalation/ });
+    expect(sw.getAttribute("aria-checked")).toBe("false");
+    expect(screen.queryByText(DEMO_NOTE)).toBeNull();
+  });
+
+  it("switch on shows the demo note, switch off hides it", async () => {
+    await openSettings(true);
+    fireEvent.click(screen.getByRole("switch", { name: /Fast escalation/ }));
+    await waitFor(() => {
+      expect(screen.getByText(DEMO_NOTE)).toBeTruthy();
+    });
+    fireEvent.click(screen.getByRole("switch", { name: /Fast escalation/ }));
+    await waitFor(() => {
+      expect(screen.queryByText(DEMO_NOTE)).toBeNull();
+    });
+  });
+
+  it("setting persists after a reload", async () => {
+    const tabId = `settings-fast-reload-${++counter}`;
+    const db = await openTabDb(tabId);
+    await db.put("settings", { name: "device", value: "Clinic" });
+    await db.put("settings", { name: "online", value: true });
+    db.close();
+
+    await openSettings(true, tabId);
+    fireEvent.click(screen.getByRole("switch", { name: /Fast escalation/ }));
+    await waitFor(() => { expect(screen.getByText(DEMO_NOTE)).toBeTruthy(); });
+    // Allow the async save to complete before closing.
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+    app?.cleanup();
+    app = undefined;
+
+    await openSettings(true, tabId);
+    expect(screen.getByRole("switch", { name: /Fast escalation/ }).getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByText(DEMO_NOTE)).toBeTruthy();
+  });
+});

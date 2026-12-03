@@ -109,6 +109,23 @@ npm run gen-icons  # Regenerate PNG icons from SVG via sharp (devDep)
 - **vitest + Testing Library + fast-check** for property-based tests
 - System monospace font stack — no CDN, no network fonts
 
+## Escalation
+
+An emergency alert that is delivered but not acknowledged within 2 minutes is marked **NOT ACKNOWLEDGED**. It is pinned to the top of the inbox and re-alerted every 2 minutes, up to 5 times. The sender sees **No answer yet** instead of "Delivered".
+
+Once the receiver presses **Got it**, the alert is acknowledged and the marking clears on both sides.
+
+### Demo switch
+
+The Settings screen has a **Fast escalation (demo)** switch. When it is on, the timeout shortens to 10 seconds so you can see escalation without waiting 2 minutes. The switch is per-tab and per-session: you must turn it on again after a reload.
+
+### Notes
+
+- Re-alert counts are kept for the page session only. A reload resets them.
+- Pulse is not a replacement for emergency services.
+
+---
+
 ## Kiroween 2026 — Resurrection
 
 Built for the Kiroween 2026 Hackathon in the **Resurrection** category: take an old idea (the 1990s pager) and build it with modern tools. The goal was to show that the pager's core value proposition — a small device that gets short alerts through unreliable networks — is still relevant today.
@@ -128,3 +145,31 @@ WCAG AA minimum is 4.5 : 1 for normal text. All pairs below pass.
 | `night on lcd` (selected buttons, nav active) | 14.6 : 1 |
 | `night on alert` (emergency banner text) | 6.2 : 1 |
 | `night on urgent` (urgent selected button) | ~9.8 : 1 |
+
+---
+
+## Built with Kiro
+
+The following Kiro artefacts drove the design and implementation of this project.
+
+**Steering** (always-on context for every task):
+
+- `.kiro/steering/product.md` — product goals and non-goals
+- `.kiro/steering/tech.md` — stack constraints and coding rules
+- `.kiro/steering/message-rules.md` — the five status rules every message follows
+- `.kiro/steering/plain-language.md` — writing guidelines for all UI text
+- `.kiro/steering/design-pulse.md` — retro-LCD colour palette and layout tokens
+
+**Specs** (requirements, design and task lists, one per feature):
+
+- `.kiro/specs/message-rules/` — domain model: createMessage, advanceStatus, receive, orderInbox, drainOrder, nextRetryAt
+- `.kiro/specs/offline-queue/` — sync engine, IndexedDB persistence, BroadcastChannel transport between tabs
+- `.kiro/specs/pager-ui/` — retro LCD shell, screen components, PWA manifest, contrast tests
+- `.kiro/specs/relay-transport/` — cross-device relay: Vercel API functions, Upstash Redis store, RelayTransport, room codes
+- `.kiro/specs/escalation/` — emergency escalation: NOT ACKNOWLEDGED label, re-alert banner, "No answer yet" on the sent screen, demo switch
+
+**Hooks** (automated checks after every file save):
+
+- `.kiro/hooks/domain-tests.json` — runs the domain purity scan whenever a domain file changes
+
+Each spec was implemented in the order its tasks.md lists. Tasks that are ticked were completed; tasks shown as `[~]` were in progress when the codebase was handed over.

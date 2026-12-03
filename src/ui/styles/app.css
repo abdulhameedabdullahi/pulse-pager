@@ -1069,6 +1069,16 @@ a {
   padding: 0 0.75rem;
 }
 
+/* Re-alert reminder: one flash run, no slide, no endless pulse */
+.emergency-banner--reminder {
+  animation: banner-flash 2s linear forwards;
+}
+
+.emergency-banner--reminder .emergency-banner__open {
+  min-width: var(--target);
+  min-height: var(--target);
+}
+
 /* =====================================================
    UPDATE PROMPT
    ===================================================== */
@@ -1127,6 +1137,9 @@ a {
     transform: none;
     background: var(--alert);
     color: var(--night);
+  }
+  .emergency-banner--reminder {
+    animation: none;
   }
   .inbox__row--emergency {
     animation: none;
@@ -1260,4 +1273,26 @@ a {
   color: var(--lcd);
   font-size: 0.85rem;
   min-height: 1.2em;
+}
+
+/* Escalation: an emergency nobody has answered. Alert on night only. No animation. */
+.not-ack {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--alert);
+  background: var(--night);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.not-ack__icon {
+  flex: none;
+}
+
+.inbox__row--overdue {
+  background: var(--night);
+  color: var(--alert);
+  border-left-width: 6px;
+  border-left-color: var(--alert);
 }

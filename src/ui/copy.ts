@@ -16,6 +16,11 @@ export const PHRASES = {
   notReplacement: "Pulse is not a replacement for emergency services.",
   demoLink: "This demo link works between tabs on one device.",
   updateReady: "A new version is ready.",
+  notAcknowledged: "NOT ACKNOWLEDGED",
+  noAnswer: "No answer yet",
+  fastLabel: "Fast escalation (demo)",
+  demoNote: "Demo mode: alerts escalate after 10 seconds.",
+  stillWaiting: (name: string): string => `Still waiting: EMERGENCY from ${name}`,
 } as const;
 
 export const PLAIN_WARNING =

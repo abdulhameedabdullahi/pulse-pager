@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { newRoomCode } from "../clock";
-import { PLAIN_WARNING } from "../copy";
+import { DEMO_ESCALATION_MS } from "../../domain/escalation";
+import { PHRASES, PLAIN_WARNING } from "../copy";
+import { useEscalation } from "../escalation";
 import { useRelay } from "../relayConfig";
 import { Switch } from "../components/Switch";
 import { getSoundPreference, setSoundPreference } from "../sound";
@@ -20,6 +22,7 @@ export function Settings() {
   const store = useStore();
   const { state } = useSnapshot();
   const [sound, setSound] = useState(getSoundPreference);
+  const { fast, setFast } = useEscalation();
   if (!state) return null;
 
   const changeSound = (on: boolean) => {
@@ -47,6 +50,12 @@ export function Settings() {
         onChange={(on) => store.setAirplane(on)}
       />
       <Switch label="Sound" checked={sound} onChange={changeSound} />
+      <Switch label={PHRASES.fastLabel} checked={fast} onChange={setFast} />
+      {fast && (
+        <p className="settings__note text-muted">
+          {`Demo mode: alerts escalate after ${DEMO_ESCALATION_MS / 1000} seconds.`}
+        </p>
+      )}
       {relay && (
         <div className="settings__room">
           <label htmlFor="room-code">Room code</label>
