@@ -68,16 +68,16 @@ A code is 6 to 32 letters, numbers or dashes. Letters are lower case. To go back
 
 ### Set up on Vercel
 
-The relay is two Vercel functions in `api/` (`send` and `poll`). They keep data in Upstash Redis.
+The relay is two Vercel functions in `api/` (`send` and `poll`). They keep data in Upstash Redis or Vercel KV.
 
-1. Create a Redis database at [Upstash](https://upstash.com).
-2. In your Vercel project, open Settings, then Environment Variables. Add:
-   - `UPSTASH_REDIS_REST_URL`
-   - `UPSTASH_REDIS_REST_TOKEN`
-3. Copy the values from the Upstash database page. Never commit them to the repository.
+1. Create a database — either [Upstash Redis](https://upstash.com) or Vercel KV.
+2. In your Vercel project, open Settings → Environment Variables. Add **one** of these pairs:
+   - **Upstash:** `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`
+   - **Vercel KV:** `KV_REST_API_URL` and `KV_REST_API_TOKEN`
+3. If both pairs are present, the Upstash pair takes priority. Never commit credentials to the repository.
 4. Deploy.
 
-`.env.example` lists the two names with empty values. For local use, copy it to `.env.local` and fill it in. `.env` files are ignored by git.
+`.env.example` lists all four names with empty values. For local use, copy it to `.env.local` and fill in one pair. `.env` files are ignored by git.
 
 ### Run locally without Upstash
 

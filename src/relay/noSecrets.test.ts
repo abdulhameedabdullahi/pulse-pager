@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const ALLOWED = "api/_store.ts";
-const VAR_NAMES = /UPSTASH_REDIS_REST_(URL|TOKEN)/;
+const VAR_NAMES = /(?:UPSTASH_REDIS_REST|KV_REST_API)_(URL|TOKEN)/;
 const ENV_READ = /(process\.env|import\.meta\.env)/;
 
 function walk(dir: string): string[] {
@@ -36,10 +36,15 @@ describe("relay secrets", () => {
     expect(offenders).toEqual([]);
   });
 
-  it(".env.example lists both variables with empty values", () => {
+  it(".env.example lists all four credential variables with empty values", () => {
     const lines = readFileSync(join(ROOT, ".env.example"), "utf8")
       .split(/\r?\n/)
       .filter((l) => l.trim() !== "" && !l.startsWith("#"));
-    expect(lines).toEqual(["UPSTASH_REDIS_REST_URL=", "UPSTASH_REDIS_REST_TOKEN="]);
+    expect(lines).toEqual([
+      "UPSTASH_REDIS_REST_URL=",
+      "UPSTASH_REDIS_REST_TOKEN=",
+      "KV_REST_API_URL=",
+      "KV_REST_API_TOKEN=",
+    ]);
   });
 });
